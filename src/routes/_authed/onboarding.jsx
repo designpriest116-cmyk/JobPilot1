@@ -13,7 +13,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { useAuth } from "@/lib/AuthContext";
 import { useProfile } from "@/hooks/useProfile";
 import { extractResumeText } from "@/lib/server-fns";
-import { items } from "@/lib/db";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authed/onboarding")({
@@ -160,15 +159,6 @@ function OnboardingPage() {
           size_kb: resumeDraft.size_kb,
           text_content: resumeText,
           is_default: true,
-        });
-      }
-
-      const subscriptions = items(await base44.entities.Subscription.list({ limit: 1 }));
-      if (!subscriptions.length) {
-        await base44.entities.Subscription.create({
-          plan: "free",
-          status: "active",
-          started_at: new Date().toISOString(),
         });
       }
 

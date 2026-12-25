@@ -1096,6 +1096,9 @@ export const getAdminStats = createServerFn({ method: "GET" })
       acc[key] = (acc[key] || 0) + 1;
       return acc;
     }, {});
+    // Free users usually have no subscription record, so count everyone not on another plan.
+    const onOtherPlans = subList.filter((sub) => (sub.plan || "free") !== "free").length;
+    planCounts.free = Math.max(0, userList.length - onOtherPlans);
 
     const cutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
     const newSignups = userList.filter((user) => new Date(user.created_date).getTime() >= cutoff).length;
