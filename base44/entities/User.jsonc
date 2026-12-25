@@ -1,0 +1,26 @@
+{
+  "type": "object",
+  "name": "User",
+  "description": "App user account. account_status is set by administrators only.",
+  "properties": {
+    "account_status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "suspended"
+      ],
+      "enumColors": [
+        "green",
+        "red"
+      ],
+      "default": "active",
+      "rls": {
+        "update": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
+    }
+  }
+}

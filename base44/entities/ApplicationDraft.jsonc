@@ -1,0 +1,91 @@
+{
+  "type": "object",
+  "name": "ApplicationDraft",
+  "description": "A prepared application pack waiting for the user's approval before it is sent.",
+  "properties": {
+    "job_id": {
+      "type": "string"
+    },
+    "job_title": {
+      "type": "string"
+    },
+    "company": {
+      "type": "string"
+    },
+    "location": {
+      "type": "string"
+    },
+    "source_url": {
+      "type": "string"
+    },
+    "source": {
+      "type": "string"
+    },
+    "cover_letter": {
+      "type": "string"
+    },
+    "cover_letter_id": {
+      "type": "string"
+    },
+    "resume_id": {
+      "type": "string"
+    },
+    "resume_name": {
+      "type": "string"
+    },
+    "summary": {
+      "type": "string"
+    },
+    "requirements": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "checklist": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "awaiting_approval",
+        "sent",
+        "skipped"
+      ],
+      "enumColors": [
+        "yellow",
+        "green",
+        "gray"
+      ],
+      "default": "awaiting_approval"
+    },
+    "approved_at": {
+      "type": "date"
+    },
+    "sent_at": {
+      "type": "date"
+    }
+  },
+  "required": [
+    "job_title",
+    "company",
+    "cover_letter"
+  ],
+  "rls": {
+    "read": {
+      "created_by_id": "{{user.id}}"
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "created_by_id": "{{user.id}}"
+    },
+    "delete": {
+      "created_by_id": "{{user.id}}"
+    }
+  }
+}

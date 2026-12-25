@@ -1,0 +1,72 @@
+{
+  "type": "object",
+  "name": "Subscription",
+  "description": "The user's plan. Only verified payments may change a plan, so users cannot update this record.",
+  "properties": {
+    "plan": {
+      "type": "string",
+      "enum": [
+        "free",
+        "pro"
+      ],
+      "enumColors": [
+        "gray",
+        "purple"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "inactive",
+        "past_due",
+        "canceled"
+      ],
+      "enumColors": [
+        "green",
+        "gray",
+        "yellow",
+        "red"
+      ]
+    },
+    "provider": {
+      "type": "string"
+    },
+    "current_period_end": {
+      "type": "date"
+    },
+    "started_at": {
+      "type": "date"
+    }
+  },
+  "required": [
+    "plan"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

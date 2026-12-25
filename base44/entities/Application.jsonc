@@ -1,0 +1,120 @@
+{
+  "type": "object",
+  "name": "Application",
+  "description": "A tracked job application and everything known about it.",
+  "properties": {
+    "company": {
+      "type": "string"
+    },
+    "job_title": {
+      "type": "string"
+    },
+    "job_url": {
+      "type": "string"
+    },
+    "job_source": {
+      "type": "string"
+    },
+    "job_description": {
+      "type": "string"
+    },
+    "job_id": {
+      "type": "string"
+    },
+    "application_date": {
+      "type": "date"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "saved",
+        "applied",
+        "assessment",
+        "interview",
+        "offer",
+        "rejected",
+        "withdrawn"
+      ],
+      "enumColors": [
+        "gray",
+        "purple",
+        "blue",
+        "yellow",
+        "green",
+        "red",
+        "gray"
+      ]
+    },
+    "completed": {
+      "type": "boolean",
+      "default": false,
+      "description": "Marked by the user once this application needs no further action."
+    },
+    "salary": {
+      "type": "string"
+    },
+    "location": {
+      "type": "string"
+    },
+    "industry": {
+      "type": "string"
+    },
+    "recruiter_name": {
+      "type": "string"
+    },
+    "recruiter_email": {
+      "type": "string"
+    },
+    "resume_id": {
+      "type": "string"
+    },
+    "resume_name": {
+      "type": "string"
+    },
+    "cover_letter_id": {
+      "type": "string"
+    },
+    "cover_letter_name": {
+      "type": "string"
+    },
+    "notes": {
+      "type": "string"
+    },
+    "next_follow_up_date": {
+      "type": "date"
+    },
+    "interview_date": {
+      "type": "date"
+    },
+    "last_activity_date": {
+      "type": "date"
+    },
+    "calendar_event_id": {
+      "type": "string",
+      "description": "The Google Calendar event JobPilot created for this interview."
+    },
+    "calendar_event_date": {
+      "type": "string",
+      "description": "The day that calendar event currently covers."
+    }
+  },
+  "required": [
+    "company",
+    "job_title",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "created_by_id": "{{user.id}}"
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "created_by_id": "{{user.id}}"
+    },
+    "delete": {
+      "created_by_id": "{{user.id}}"
+    }
+  }
+}
