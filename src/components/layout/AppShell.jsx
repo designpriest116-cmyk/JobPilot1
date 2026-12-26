@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
+import AutoApplyRunner from "@/components/apply/AutoApplyRunner";
 import SidebarContent from "@/components/layout/SidebarContent";
 import Topbar from "@/components/layout/Topbar";
 import { useAuth } from "@/lib/AuthContext";
@@ -30,6 +31,7 @@ export default function AppShell() {
 
   return (
     <div className="flex min-h-screen bg-background">
+      {profile?.onboarding_completed ? <AutoApplyRunner /> : null}
       <aside className="sticky top-0 hidden h-screen w-[250px] shrink-0 flex-col border-r border-sidebar-border bg-sidebar lg:flex">
         <SidebarContent />
       </aside>

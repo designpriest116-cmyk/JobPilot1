@@ -1,5 +1,5 @@
 // Gmail access: reads career mail for the communication centre, and sends an application
-// the user has approved. Nothing else is written, changed or deleted.
+// the user has approved or allowed by their automatic sending limits. Nothing else is written, changed or deleted.
 // Runs only on the server: the OAuth token never reaches the browser.
 
 const GMAIL_API = "https://gmail.googleapis.com/gmail/v1/users/me";

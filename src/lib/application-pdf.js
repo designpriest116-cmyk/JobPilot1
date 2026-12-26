@@ -1,7 +1,7 @@
 import boldUrl from "@/assets/fonts/NotoSans-Bold.ttf?url";
 import regularUrl from "@/assets/fonts/NotoSans-Regular.ttf?url";
 
-// PDFs for an application, drawn in the browser from the text the user approved. Noto Sans is
+// PDFs for an application, drawn in the browser from the saved text of the application. Noto Sans is
 // embedded because the built-in PDF fonts cannot draw ₦ or names such as Ọlá and Ṣadé.
 
 const MARGIN = 50;
@@ -23,15 +23,6 @@ const loadFonts = () => {
   });
   return fonts;
 };
-
-// Characters the embedded font has no drawing for, such as emoji, Arabic or Chinese.
-export const unprintable = (text) => [
-  ...new Set(
-    String(text || "").match(
-      /[^\n\r\t\u0020-\u058f\u1d00-\u1fff\u2000-\u206f\u2070-\u209f\u20a0-\u20bf\u2100-\u214f\u2212]/gu,
-    ) || [],
-  ),
-];
 
 async function createDocument() {
   const [{ jsPDF }, [regular, bold]] = await Promise.all([import("jspdf"), loadFonts()]);

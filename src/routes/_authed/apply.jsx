@@ -8,16 +8,18 @@ import { base44 } from "@/api/base44Client";
 import ApplyApprovalCard from "@/components/apply/ApplyApprovalCard";
 import ApplyPackDialog from "@/components/apply/ApplyPackDialog";
 import ApplyQueueCard from "@/components/apply/ApplyQueueCard";
+import AutoApplyCard from "@/components/apply/AutoApplyCard";
+import ScheduledCard from "@/components/apply/ScheduledCard";
 import EmptyState from "@/components/common/EmptyState";
 import PageHeader from "@/components/common/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { jobPayload, profileText } from "@/lib/applications";
-import { findApplyEmail, isEmail } from "@/lib/apply-email";
+import { profileText } from "@/lib/application-text";
+import { onDraftsChanged } from "@/lib/auto-apply-events";
 import { items } from "@/lib/db";
 import { rankJob } from "@/lib/job-ranking";
+import { prepareDraft } from "@/lib/prepare-draft";
 import { prepareApplication } from "@/lib/server-fns";
-import { contactHeader, tailoredCvToText } from "@/lib/tailored-cv";
 
 export const Route = createFileRoute("/_authed/apply")({
   head: () => ({ meta: [{ title: "Apply queue — JobPilot" }] }),
@@ -26,11 +28,9 @@ export const Route = createFileRoute("/_authed/apply")({
 });
 
 const OPEN = ["awaiting_approval", "unconfirmed", "sending"];
-const MAX_TEXT = 16000;
 const EMPTY = { jobs: [], applications: [], resumes: [], drafts: [], profile: null, preferences: null };
 
 const roleKey = (company, title) => `${String(company || "").trim()}|${String(title || "").trim()}`.toLowerCase();
-const strings = (value) => (Array.isArray(value) ? value.filter((item) => typeof item === "string" && item.trim()) : []);
 
 function ApplyQueuePage() {
   const search = Route.useSearch();
@@ -66,10 +66,12 @@ function ApplyQueuePage() {
     load()
       .catch(() => setLoadError(true))
       .finally(() => setLoading(false));
+    return onDraftsChanged(() => load().catch(() => {}));
   }, []);
 
   const resume =
     resumes.find((item) => item.id === resumeId) || resumes.find((item) => item.is_default) || resumes[0] || null;
+  const scheduled = drafts.filter((draft) => draft.status === "scheduled");
   const openDrafts = drafts.filter((draft) => OPEN.includes(draft.status));
 
   const queue = useMemo(() => {
@@ -103,44 +105,7 @@ function ApplyQueuePage() {
     // Only touch the dialog if it still shows this job: the user may have closed it and moved on.
     const show = (next) => setCurrent((shown) => (shown?.job.id === job.id ? { job, ...next } : shown));
     try {
-      const resumeText = resume.text_content.trim().slice(0, MAX_TEXT);
-      const payload = jobPayload(job);
-      const pack = await runPrepare({
-        data: {
-          job: { ...payload, description: payload.description.slice(0, MAX_TEXT) },
-          profile: candidate.slice(0, 8000),
-          resumeText,
-          candidateName: profile?.full_name || "",
-        },
-      });
-      const cv = tailoredCvToText(pack?.tailored_cv, contactHeader(profile, resumeText));
-      const letter = String(pack?.cover_letter || "").trim();
-      if (!cv || !letter) throw new Error("The AI returned an incomplete application. Please try again.");
-
-      const score = Number(pack.match_score);
-      const draft = await base44.entities.ApplicationDraft.create({
-        job_id: job.id,
-        job_title: job.title,
-        company: job.company,
-        location: job.location || "",
-        source_url: job.source_url || "",
-        source: job.source || "",
-        apply_email: isEmail(job.apply_email) ? job.apply_email : findApplyEmail(job.description),
-        email_subject:
-          String(pack.email_subject || "").replace(/\s+/g, " ").trim().slice(0, 200) ||
-          `Application for ${job.title}${profile?.full_name ? ` - ${profile.full_name}` : ""}`.slice(0, 200),
-        tailored_resume: cv,
-        cover_letter: letter,
-        resume_id: resume.id,
-        resume_name: resume.name || "",
-        ...(Number.isFinite(score) ? { match_score: Math.min(100, Math.max(0, score)) } : {}),
-        match_reason: String(pack.match_reason || ""),
-        concerns: strings(pack.concerns),
-        summary: String(pack.summary || ""),
-        requirements: strings(pack.requirements),
-        checklist: strings(pack.checklist),
-        status: "awaiting_approval",
-      });
+      const draft = await prepareDraft({ runPrepare, job, resume, profile, candidate });
       setData((state) => ({ ...state, drafts: [draft, ...state.drafts] }));
       show({ draft });
     } catch (error) {
@@ -183,7 +148,7 @@ function ApplyQueuePage() {
     <div>
       <PageHeader
         title="Apply queue"
-        description="Roles you have not applied to yet, best fit first. JobPilot tailors your CV and writes the letter, and sends them only when you approve."
+        description="Roles you have not applied to yet, best fit first. JobPilot tailors your CV and writes the letter, and sends them when you approve or within the limits you set."
       />
 
       {loading ? (
@@ -194,6 +159,12 @@ function ApplyQueuePage() {
         <EmptyState icon={Send} title="Your queue could not be loaded" description="Check your connection and reload the page." />
       ) : (
         <>
+          <AutoApplyCard />
+          {scheduled.length ? (
+            <section className="mb-6 space-y-3">
+              {scheduled.map((draft) => <ScheduledCard key={draft.id} draft={draft} onChanged={load} />)}
+            </section>
+          ) : null}
           {openDrafts.length ? (
             <section className="mb-6 space-y-3">
               <p className="text-[11.5px] font-semibold text-muted-foreground">

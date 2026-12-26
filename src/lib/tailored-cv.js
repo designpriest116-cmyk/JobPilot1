@@ -92,3 +92,21 @@ export function unsupportedClaims(cvText, sourceText) {
 
 // "[Your phone number]" and similar left in a document would go straight to the employer.
 export const placeholdersIn = (text) => [...new Set(String(text || "").match(/\[[^\]\n]{2,60}\]|\{\{[^}\n]+\}\}/g) || [])];
+
+// Characters the embedded font has no drawing for, such as emoji, Arabic or Chinese.
+export const unprintable = (text) => [
+  ...new Set(
+    String(text || "").match(
+      /[^\n\r\t\u0020-\u058f\u1d00-\u1fff\u2000-\u206f\u2070-\u209f\u20a0-\u20bf\u2100-\u214f\u2212]/gu,
+    ) || [],
+  ),
+];
+
+// Figures in a letter that appear in neither the candidate's material nor the posting.
+export function unsupportedNumbers(text, sourceText) {
+  const known = new Set(numbersIn(sourceText));
+  return [...new Set(numbersIn(text).filter((number) => !known.has(number)))];
+}
+
+// The name and contact lines at the top of the CV, reused as the letterhead.
+export const headerOf = (cv) => String(cv || "").split(/\n\s*\n|\n## /)[0].trim();

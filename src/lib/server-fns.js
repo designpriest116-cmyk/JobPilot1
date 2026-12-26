@@ -4,6 +4,7 @@ import { requireUser } from "@/lib/auth-middleware";
 import { PLAN_LIMITS } from "@/lib/constants";
 import { findApplyEmail, isEmail } from "@/lib/apply-email";
 import { recordApplication } from "@/lib/apply.server";
+import { checkBeforeSending, saveSettings, scheduleDraft, stillAllowed } from "@/lib/auto-apply.server";
 import { getMessage, getProfile, listMessageIds, normalizeMessage, sendMessage } from "@/lib/gmail.server";
 import { followCompany, syncJobs, unfollowCompany } from "@/lib/job-feed.server";
 import { fetchPage, parseJobPosting } from "@/lib/page-import.server";
@@ -797,7 +798,8 @@ export const sendReminderEmail = createServerFn({ method: "POST" })
 // ---------------------------------------------------------------------------
 // JOB FEEDS, DAILY DIGEST AND THE ASSISTED APPLY QUEUE
 // JobPilot reads public feeds, companies' own job boards and pages the user points it to.
-// It never scrapes a board that forbids it, and it sends an application only after the candidate approves it.
+// It never scrapes a board that forbids it, and it sends an application only after the
+// candidate approves it, or within the limits they set for automatic sending.
 // ---------------------------------------------------------------------------
 
 const importLink = z.object({ url: z.string().trim().min(1).max(2000) });
@@ -997,6 +999,67 @@ const PDF_BASE64 = z
 
 const safeName = (value) => String(value || "").replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 60);
 
+// Sends one application that has already been claimed (status "sending"), and records it.
+async function deliver(context, draft, message, { subject, letter, how, onFailure }) {
+  const base44 = context.getBase44();
+  const drafts = base44.entities.ApplicationDraft;
+  const who = safeName(context.user.full_name) || "Candidate";
+  const result = await sendMessage(message.accessToken, {
+    to: message.to,
+    subject,
+    text: letter,
+    attachments: [
+      { filename: `${who} - CV.pdf`, base64: message.resumePdf },
+      { filename: `${who} - Cover letter.pdf`, base64: message.letterPdf },
+    ],
+  });
+
+  if (result.outcome === "unknown") {
+    // Left as "sending" if this write fails too; the queue treats both the same way.
+    await drafts.update(draft.id, { status: "unconfirmed" }).catch(() => {});
+    return { outcome: "unknown" };
+  }
+  if (result.outcome !== "sent") {
+    await onFailure(result.outcome);
+    return { outcome: result.outcome };
+  }
+
+  // From here the employer has the email, so no bookkeeping problem may look like a failed send.
+  let recorded = true;
+  try {
+    await drafts.update(draft.id, {
+      status: "sent",
+      sent_via: "gmail",
+      sent_at: new Date().toISOString(),
+      gmail_message_id: result.id,
+    });
+    const application = await recordApplication(base44, draft, { letter, recruiterEmail: message.to, how });
+    await base44.entities.EmailMessage.create({
+      subject,
+      from_address: context.user.email,
+      received_date: new Date().toISOString(),
+      snippet: `Sent to ${message.to}`,
+      body: letter,
+      direction: "outbound",
+      category: "other",
+      confirmed: true,
+      application_id: application.id,
+      application_label: `${draft.job_title} at ${draft.company}`,
+      source: "gmail",
+      gmail_message_id: result.id,
+      gmail_thread_id: result.threadId,
+    });
+  } catch {
+    recorded = false;
+  }
+  return { outcome: "sent", recorded };
+}
+
+const ownDraft = async (context, id) => {
+  const draft = await context.getBase44().entities.ApplicationDraft.get(id).catch(() => null);
+  return draft && (!draft.created_by_id || draft.created_by_id === context.user.id) ? draft : null;
+};
+
 // Sends one approved application from the candidate's own Gmail. The browser calls this only
 // from the confirmation dialog, with the exact text and address the candidate confirmed.
 export const sendApplication = createServerFn({ method: "POST" })
@@ -1013,10 +1076,9 @@ export const sendApplication = createServerFn({ method: "POST" })
     }),
   )
   .handler(async ({ data, context }) => {
-    const base44 = context.getBase44();
-    const drafts = base44.entities.ApplicationDraft;
-    const draft = await drafts.get(data.draftId).catch(() => null);
-    if (!draft || (draft.created_by_id && draft.created_by_id !== context.user.id)) return { outcome: "not_found" };
+    const drafts = context.getBase44().entities.ApplicationDraft;
+    const draft = await ownDraft(context, data.draftId);
+    if (!draft) return { outcome: "not_found" };
 
     const connection = await gmailConnection(context);
     if (!connection?.accessToken) return { outcome: "reconnect" };
@@ -1038,60 +1100,93 @@ export const sendApplication = createServerFn({ method: "POST" })
     );
     if (claim?.updated !== 1) return { outcome: "already_handled" };
 
-    const who = safeName(context.user.full_name) || "Candidate";
-    const result = await sendMessage(connection.accessToken, {
-      to: data.to,
+    return deliver(context, draft, { ...data, accessToken: connection.accessToken }, {
       subject: data.subject,
-      text: data.letter,
-      attachments: [
-        { filename: `${who} - CV.pdf`, base64: data.resumePdf },
-        { filename: `${who} - Cover letter.pdf`, base64: data.letterPdf },
-      ],
+      letter: data.letter,
+      how: `Emailed to ${data.to} from your Gmail, with your tailored CV and cover letter.`,
+      onFailure: () => drafts.update(draft.id, { status: "awaiting_approval" }),
     });
+  });
 
-    if (result.outcome === "unknown") {
-      // Left as "sending" if this write fails too; the queue treats both the same way.
-      await drafts.update(draft.id, { status: "unconfirmed" }).catch(() => {});
-      return { outcome: "unknown" };
+// ---------------------------------------------------------------------------
+// AUTOMATIC SENDING
+// Off unless the user turns it on. Base44 only hands out a user's Gmail access while that
+// user is making the request, so this works while they have JobPilot open, not in the background.
+// ---------------------------------------------------------------------------
+
+export const saveAutoApply = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(
+    z.object({
+      enabled: z.boolean(),
+      min_score: z.number().int().min(70).max(100),
+      daily_limit: z.number().int().min(1).max(10),
+      delay_minutes: z.number().int().min(15).max(1440),
+      blocked_companies: z.array(z.string().trim().min(1).max(120)).max(100),
+    }),
+  )
+  .handler(async ({ data, context }) => {
+    if (data.enabled) {
+      const connection = await gmailConnection(context);
+      if (!connection?.accessToken) return { outcome: "reconnect" };
     }
-    if (result.outcome !== "sent") {
-      await drafts.update(draft.id, { status: "awaiting_approval" });
-      return { outcome: result.outcome };
+    return { outcome: "saved", settings: await saveSettings(context.getBase44(), { ...data, paused_reason: "" }) };
+  });
+
+export const scheduleAutoApplication = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(z.object({ draftId: z.string().min(1).max(120) }))
+  .handler(async ({ data, context }) => {
+    const draft = await ownDraft(context, data.draftId);
+    return draft ? scheduleDraft(context.getBase44(), draft) : { outcome: "not_found" };
+  });
+
+// Takes no wording or address from the browser: it sends what was saved and checked.
+export const sendAutoApplication = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(z.object({ draftId: z.string().min(1).max(120), resumePdf: PDF_BASE64, letterPdf: PDF_BASE64 }))
+  .handler(async ({ data, context }) => {
+    const base44 = context.getBase44();
+    const drafts = base44.entities.ApplicationDraft;
+    const draft = await ownDraft(context, data.draftId);
+    if (!draft) return { outcome: "not_found" };
+
+    const check = await checkBeforeSending(base44, draft);
+    if (check !== "ready") return { outcome: check };
+
+    const pause = (reason) => saveSettings(base44, { enabled: false, paused_reason: reason });
+    const connection = await gmailConnection(context);
+    if (!connection?.accessToken) {
+      await pause("Your Gmail is not connected");
+      return { outcome: "reconnect" };
     }
 
-    // From here the employer has the email, so no bookkeeping problem may look like a failed send.
-    let recorded = true;
+    const claim = await drafts.updateMany(
+      { id: draft.id, status: "scheduled" },
+      { $set: { status: "sending", claimed_at: new Date().toISOString() } },
+    );
+    if (claim?.updated !== 1) return { outcome: "already_handled" };
+
+    let allowed = false;
     try {
-      await drafts.update(draft.id, {
-        status: "sent",
-        sent_via: "gmail",
-        sent_at: new Date().toISOString(),
-        gmail_message_id: result.id,
-      });
-      const application = await recordApplication(base44, draft, {
-        letter: data.letter,
-        recruiterEmail: data.to,
-        how: `Emailed to ${data.to} from your Gmail, with your tailored CV and cover letter.`,
-      });
-      await base44.entities.EmailMessage.create({
-        subject: data.subject,
-        from_address: context.user.email,
-        received_date: new Date().toISOString(),
-        snippet: `Sent to ${data.to}`,
-        body: data.letter,
-        direction: "outbound",
-        category: "other",
-        confirmed: true,
-        application_id: application.id,
-        application_label: `${draft.job_title} at ${draft.company}`,
-        source: "gmail",
-        gmail_message_id: result.id,
-        gmail_thread_id: result.threadId,
-      });
-    } catch {
-      recorded = false;
+      allowed = await stillAllowed(base44, draft);
+    } finally {
+      // Nothing has been sent yet, so it is safe to put it back.
+      if (!allowed) await drafts.update(draft.id, { status: "scheduled", claimed_at: "" });
     }
-    return { outcome: "sent", recorded };
+    if (!allowed) return { outcome: "limit" };
+
+    return deliver(context, draft, { ...data, to: draft.apply_email, accessToken: connection.accessToken }, {
+      subject: draft.email_subject,
+      letter: draft.cover_letter,
+      how: `Sent automatically to ${draft.apply_email} from your Gmail, within the limits you set.`,
+      onFailure: async (outcome) => {
+        const reason =
+          outcome === "rejected" ? "Gmail refused the last message" : "Your Gmail connection does not allow sending. Connect it again";
+        await drafts.update(draft.id, { status: "awaiting_approval", claimed_at: "", hold_reasons: [reason] });
+        await pause(reason);
+      },
+    });
   });
 
 // For employers with a web form: the candidate submitted it themselves, so only record it.
@@ -1110,7 +1205,7 @@ export const markApplicationSubmitted = createServerFn({ method: "POST" })
     const drafts = base44.entities.ApplicationDraft;
     const draft = await drafts.get(data.draftId).catch(() => null);
     if (!draft || (draft.created_by_id && draft.created_by_id !== context.user.id)) return { outcome: "not_found" };
-    if (draft.status === "sent") return { outcome: "already_handled" };
+    if (draft.status === "sent" || draft.status === "scheduled") return { outcome: "already_handled" };
 
     const emailed = draft.status === "unconfirmed" || draft.status === "sending";
     const claim = await drafts.updateMany(

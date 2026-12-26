@@ -4,7 +4,7 @@ import SectionHead from "@/components/landing/SectionHead";
 const QUESTIONS = [
   {
     q: "Does JobPilot apply to jobs for me automatically?",
-    a: "Not without your approval. JobPilot tailors your CV and writes the letter, and you review and edit both. When an employer accepts applications by email, JobPilot sends yours from your own Gmail once you approve it. When an employer uses its own form, you submit it there.",
+    a: "Only if you choose to. By default you review, edit and approve everything JobPilot prepares. You can turn on automatic sending for strong, clear matches while JobPilot is open, with a daily limit and time to stop each one. Anything unclear waits for you. When an employer accepts applications by email, JobPilot sends yours from your own Gmail. When an employer uses its own form, you submit it there.",
   },
   {
     q: "Where do the job listings come from?",

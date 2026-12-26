@@ -20,14 +20,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
-import { cvPdf, letterPdf, savePdf, unprintable } from "@/lib/application-pdf";
+import { cvPdf, letterPdf, savePdf } from "@/lib/application-pdf";
 import { isEmail } from "@/lib/apply-email";
 import { matchBand } from "@/lib/constants";
 import { markApplicationSubmitted, sendApplication } from "@/lib/server-fns";
-import { placeholdersIn, unsupportedClaims } from "@/lib/tailored-cv";
+import { headerOf, placeholdersIn, unprintable, unsupportedClaims } from "@/lib/tailored-cv";
 import { cn } from "@/lib/utils";
-
-const headerOf = (cv) => cv.split(/\n\s*\n|\n## /)[0].trim();
 
 function Notice({ title, items, children }) {
   return (
@@ -212,6 +210,9 @@ export default function ApplicationReview({ draft, sourceText, onEdit, onDone, o
         ) : null}
         {draft.match_reason ? <span className="text-muted-foreground">{draft.match_reason}</span> : null}
       </div>
+      {draft.hold_reasons?.length ? (
+        <Notice title="Not sent automatically — check these" items={draft.hold_reasons} />
+      ) : null}
       {draft.concerns?.length ? <Notice title="Check before applying" items={draft.concerns} /> : null}
 
       <Tabs defaultValue="cv">

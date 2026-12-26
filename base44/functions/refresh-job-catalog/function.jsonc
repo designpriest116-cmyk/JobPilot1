@@ -1,14 +1,4 @@
 {
   "name": "refresh-job-catalog",
-  "entry": "entry.js",
-  "automations": [
-    {
-      "name": "Refresh job catalogue",
-      "description": "Checks the job sources that are due, four times a day.",
-      "type": "scheduled",
-      "schedule_mode": "recurring",
-      "schedule_type": "cron",
-      "cron_expression": "17 */6 * * *"
-    }
-  ]
+  "entry": "entry.js"
 }

@@ -12,7 +12,7 @@ export default function ApplyPackDialog({ job, draft, error, onClose, ...review 
         <DialogHeader>
           <DialogTitle className="text-[15px]">{job ? `${job.title} — ${job.company}` : ""}</DialogTitle>
           <DialogDescription className="text-[12px]">
-            JobPilot prepares everything. Nothing reaches the employer until you approve it.
+            JobPilot prepares everything. This one is sent only when you approve it.
           </DialogDescription>
         </DialogHeader>
 
