@@ -35,7 +35,7 @@ export default function GmailConnectionCard({
             </h2>
             <p className="mt-1 max-w-[560px] text-[11.5px] leading-relaxed text-muted-foreground">
               {connected
-                ? `Connected as ${email || "your Google account"}. JobPilot reads only career-related mail from the last 60 days — applications, interviews, assessments, recruiter replies and offers — and sends an application only when you approve it. It never deletes or changes your mail.`
+                ? `Connected as ${email || "your Google account"}. JobPilot reads only career-related mail from the last 60 days — applications, interviews, assessments, recruiter replies and offers — and sends only applications you approve or allow in your automatic sending limits. It never deletes or changes your mail.`
                 : "Connect your own inbox to pull recruiter replies, interview invitations and rejections into your communication centre, and to send the applications you approve or allow in your automatic sending limits. No one else can see your mail."}
             </p>
             {error ? <p className="mt-1.5 text-[11px] font-medium text-destructive">{error}</p> : null}
