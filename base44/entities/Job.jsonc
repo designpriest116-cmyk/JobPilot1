@@ -1,7 +1,7 @@
 {
   "type": "object",
   "name": "Job",
-  "description": "A job listing a user added manually or by URL. Never scraped, never invented.",
+  "description": "A job listing the user added, or one imported from a public job feed. Never invented.",
   "properties": {
     "title": {
       "type": "string"
@@ -87,6 +87,9 @@
       "type": "string"
     },
     "description": {
+      "type": "string"
+    },
+    "apply_email": {
       "type": "string"
     },
     "industry": {

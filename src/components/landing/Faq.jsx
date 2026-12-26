@@ -4,11 +4,11 @@ import SectionHead from "@/components/landing/SectionHead";
 const QUESTIONS = [
   {
     q: "Does JobPilot apply to jobs for me automatically?",
-    a: "No. JobPilot helps you organize, prepare and manage applications. You review every document and submit every application yourself — nothing is sent without your explicit action.",
+    a: "Not without your approval. JobPilot tailors your CV and writes the letter, and you review and edit both. When an employer accepts applications by email, JobPilot sends yours from your own Gmail once you approve it. When an employer uses its own form, you submit it there.",
   },
   {
     q: "Where do the job listings come from?",
-    a: "From listings you add yourself, either manually or by importing a job URL. JobPilot does not scrape LinkedIn or Indeed, and never invents listings. Every job shows its source and the date it was last verified.",
+    a: "From public job feeds such as Remotive, Arbeitnow and RemoteOK, and from listings you add yourself. JobPilot does not scrape LinkedIn or Indeed, and never invents listings. Every job shows its source and the date it was last verified.",
   },
   {
     q: "Will it guarantee me a job or an interview?",

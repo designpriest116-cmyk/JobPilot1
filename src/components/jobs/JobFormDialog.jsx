@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { findApplyEmail, isEmail } from "@/lib/apply-email";
 import { CURRENCIES, EMPLOYMENT_TYPES, INDUSTRIES, JOB_LEVELS, REMOTE_TYPES } from "@/lib/constants";
 
 const EMPTY = {
@@ -22,6 +23,7 @@ const EMPTY = {
   industry: "",
   source: "Manually added",
   source_url: "",
+  apply_email: "",
   date_posted: "",
   application_deadline: "",
   description: "",
@@ -42,10 +44,16 @@ export default function JobFormDialog({ open, onOpenChange, onSave, initial }) {
       setError("Job title and company are required.");
       return;
     }
+    const applyEmail = String(form.apply_email || "").trim();
+    if (applyEmail && !isEmail(applyEmail)) {
+      setError("Enter one valid application email, or leave it empty.");
+      return;
+    }
     setSaving(true);
     try {
       await onSave({
         ...form,
+        apply_email: applyEmail || findApplyEmail(form.description),
         salary_min: form.salary_min === "" ? null : Number(form.salary_min),
         salary_max: form.salary_max === "" ? null : Number(form.salary_max),
         date_posted: form.date_posted || new Date().toISOString(),
@@ -66,7 +74,7 @@ export default function JobFormDialog({ open, onOpenChange, onSave, initial }) {
         <DialogHeader>
           <DialogTitle>Add a job</DialogTitle>
           <DialogDescription>
-            JobPilot never scrapes job boards. Paste the details from the original listing, or paste its URL and add the
+            Paste the details from the original listing, or paste its URL and add the
             description yourself.
           </DialogDescription>
         </DialogHeader>
@@ -150,6 +158,10 @@ export default function JobFormDialog({ open, onOpenChange, onSave, initial }) {
             <div className="space-y-1.5">
               <Label htmlFor="source-url">Original listing URL</Label>
               <Input id="source-url" value={form.source_url} onChange={(e) => update("source_url", e.target.value)} placeholder="https://…" />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="apply-email">Application email (if stated)</Label>
+              <Input id="apply-email" type="email" value={form.apply_email || ""} onChange={(e) => update("apply_email", e.target.value)} placeholder="careers@company.com" />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="source">Source</Label>

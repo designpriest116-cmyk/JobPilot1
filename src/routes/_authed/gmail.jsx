@@ -271,7 +271,7 @@ function GmailPage() {
                 <div className="min-w-0">
                   <p className="text-[12.5px] font-semibold">{message.subject}</p>
                   <p className="text-[10.5px] text-muted-foreground">
-                    {message.from_address || "Unknown sender"} · {formatDate(message.received_date)}
+                    {message.direction === "outbound" ? message.snippet : message.from_address || "Unknown sender"} · {formatDate(message.received_date)}
                     {message.application_label ? ` · ${message.application_label}` : ""}
                   </p>
                 </div>

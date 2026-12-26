@@ -268,6 +268,13 @@ function JobDetailPage() {
           <section className="rounded-2xl border border-border bg-card p-5">
             <h2 className="mb-2 text-[13px] font-bold">Next steps</h2>
             <div className="space-y-2">
+              {!job.is_demo ? (
+                <Button asChild className="w-full justify-start bg-primary text-[12px] text-primary-foreground">
+                  <Link to="/apply" search={{ job: job.id }}>
+                    Prepare application
+                  </Link>
+                </Button>
+              ) : null}
               <Button onClick={addToApplications} variant="outline" className="w-full justify-start text-[12px]">
                 Track this application
               </Button>

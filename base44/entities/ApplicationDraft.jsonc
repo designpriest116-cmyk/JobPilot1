@@ -48,15 +48,53 @@
         "type": "string"
       }
     },
+    "apply_email": {
+      "type": "string"
+    },
+    "email_subject": {
+      "type": "string"
+    },
+    "tailored_resume": {
+      "type": "string"
+    },
+    "match_score": {
+      "type": "number"
+    },
+    "match_reason": {
+      "type": "string"
+    },
+    "concerns": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "application_id": {
+      "type": "string"
+    },
+    "gmail_message_id": {
+      "type": "string"
+    },
+    "sent_via": {
+      "type": "string",
+      "enum": [
+        "gmail",
+        "manual"
+      ]
+    },
     "status": {
       "type": "string",
       "enum": [
         "awaiting_approval",
+        "sending",
+        "unconfirmed",
         "sent",
         "skipped"
       ],
       "enumColors": [
         "yellow",
+        "blue",
+        "red",
         "green",
         "gray"
       ],

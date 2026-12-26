@@ -35,8 +35,8 @@ export default function GmailConnectionCard({
             </h2>
             <p className="mt-1 max-w-[560px] text-[11.5px] leading-relaxed text-muted-foreground">
               {connected
-                ? `Connected as ${email || "your Google account"}. JobPilot reads only career-related mail from the last 60 days — applications, interviews, assessments, recruiter replies and offers — and never sends, deletes or changes anything.`
-                : "Connect your own inbox to pull recruiter replies, interview invitations and rejections into your communication centre. Read-only access, and no one else can see your mail."}
+                ? `Connected as ${email || "your Google account"}. JobPilot reads only career-related mail from the last 60 days — applications, interviews, assessments, recruiter replies and offers — and sends an application only when you approve it. It never deletes or changes your mail.`
+                : "Connect your own inbox to pull recruiter replies, interview invitations and rejections into your communication centre, and to send the applications you approve. No one else can see your mail."}
             </p>
             {error ? <p className="mt-1.5 text-[11px] font-medium text-destructive">{error}</p> : null}
           </div>
@@ -64,7 +64,7 @@ export default function GmailConnectionCard({
 
       <p className="mt-3 flex items-center gap-1.5 text-[10.5px] text-muted-foreground">
         <ShieldCheck className="h-3 w-3 text-brand-lime" />
-        Google OAuth, read-only scope. You can disconnect and revoke access at any time.
+        Google OAuth: read career mail and send what you approve. You can disconnect and revoke access at any time.
       </p>
     </section>
   );

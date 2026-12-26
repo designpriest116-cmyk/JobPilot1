@@ -2,7 +2,7 @@ import { ExternalLink, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatDate } from "@/lib/format";
 
-export default function ApplyQueueCard({ job, onPrepare }) {
+export default function ApplyQueueCard({ job, fit, disabled, onPrepare }) {
   return (
     <article className="flex h-full flex-col rounded-xl border border-border bg-card p-4">
       <div className="min-w-0 flex-1">
@@ -16,11 +16,18 @@ export default function ApplyQueueCard({ job, onPrepare }) {
           {job.remote_type ? (
             <span className="rounded-full border border-border px-1.5 py-0.5">{job.remote_type}</span>
           ) : null}
+          {job.apply_email ? (
+            <span className="rounded-full border border-brand-violet/40 px-1.5 py-0.5 text-brand-violet">Apply by email</span>
+          ) : null}
           {job.source ? <span className="rounded-full border border-border px-1.5 py-0.5">{job.source}</span> : null}
           {job.date_posted ? (
             <span className="rounded-full border border-border px-1.5 py-0.5">{formatDate(job.date_posted)}</span>
           ) : null}
         </p>
+
+        {fit?.matched.length ? (
+          <p className="mt-2 text-[11px] font-medium text-brand-violet">Mentions your {fit.matched.slice(0, 4).join(", ")}</p>
+        ) : null}
 
         {job.description ? (
           <p className="mt-2 line-clamp-3 text-[11.5px] leading-relaxed text-muted-foreground">{job.description}</p>
@@ -28,7 +35,7 @@ export default function ApplyQueueCard({ job, onPrepare }) {
       </div>
 
       <div className="mt-3 flex flex-wrap gap-2">
-        <Button size="sm" onClick={() => onPrepare(job)} className="gap-1.5 bg-primary text-primary-foreground">
+        <Button size="sm" onClick={() => onPrepare(job)} disabled={disabled} className="gap-1.5 bg-primary text-primary-foreground">
           <Sparkles className="h-3.5 w-3.5" /> Prepare application
         </Button>
         {job.source_url ? (
