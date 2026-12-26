@@ -1,0 +1,41 @@
+{
+  "type": "object",
+  "name": "ApplicationDocument",
+  "description": "A private document attached to an application.",
+  "properties": {
+    "application_id": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "file_uri": {
+      "type": "string"
+    },
+    "file_name": {
+      "type": "string"
+    },
+    "size_kb": {
+      "type": "number"
+    }
+  },
+  "required": [
+    "application_id",
+    "name",
+    "file_uri"
+  ],
+  "rls": {
+    "read": {
+      "created_by_id": "{{user.id}}"
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "created_by_id": "{{user.id}}"
+    },
+    "delete": {
+      "created_by_id": "{{user.id}}"
+    }
+  }
+}

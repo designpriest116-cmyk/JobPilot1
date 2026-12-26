@@ -1,0 +1,113 @@
+{
+  "type": "object",
+  "name": "EmailMessage",
+  "description": "A career-related email logged manually or synced from the user's own Gmail account.",
+  "properties": {
+    "subject": {
+      "type": "string"
+    },
+    "from_address": {
+      "type": "string"
+    },
+    "received_date": {
+      "type": "date"
+    },
+    "snippet": {
+      "type": "string"
+    },
+    "body": {
+      "type": "string"
+    },
+    "direction": {
+      "type": "string",
+      "enum": [
+        "inbound",
+        "outbound"
+      ],
+      "enumColors": [
+        "blue",
+        "purple"
+      ]
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "application_confirmation",
+        "recruiter_response",
+        "interview_invitation",
+        "assessment_invitation",
+        "rejection",
+        "offer",
+        "other"
+      ],
+      "enumColors": [
+        "gray",
+        "purple",
+        "yellow",
+        "blue",
+        "red",
+        "green",
+        "gray"
+      ]
+    },
+    "confidence": {
+      "type": "number"
+    },
+    "confirmed": {
+      "type": "boolean",
+      "default": false
+    },
+    "application_id": {
+      "type": "string"
+    },
+    "application_label": {
+      "type": "string"
+    },
+    "classified_by": {
+      "type": "string",
+      "enum": [
+        "ai",
+        "user"
+      ],
+      "enumColors": [
+        "purple",
+        "blue"
+      ]
+    },
+    "source": {
+      "type": "string",
+      "enum": [
+        "manual",
+        "gmail"
+      ],
+      "enumColors": [
+        "gray",
+        "purple"
+      ],
+      "default": "manual"
+    },
+    "gmail_message_id": {
+      "type": "string"
+    },
+    "gmail_thread_id": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "subject"
+  ],
+  "rls": {
+    "read": {
+      "created_by_id": "{{user.id}}"
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "created_by_id": "{{user.id}}"
+    },
+    "delete": {
+      "created_by_id": "{{user.id}}"
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "type": "object",
+  "name": "CareerPreferences",
+  "description": "Job search preferences used to filter jobs and ground AI analysis.",
+  "properties": {
+    "min_salary": {
+      "type": "number"
+    },
+    "salary_currency": {
+      "type": "string"
+    },
+    "preferred_companies": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "keywords": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "excluded_keywords": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "visa_sponsorship": {
+      "type": "string",
+      "enum": [
+        "Required",
+        "Preferred",
+        "Not required",
+        "No preference"
+      ],
+      "enumColors": [
+        "green",
+        "blue",
+        "gray",
+        "gray"
+      ]
+    },
+    "available_start_date": {
+      "type": "date"
+    },
+    "weekly_application_goal": {
+      "type": "number"
+    }
+  },
+  "rls": {
+    "read": {
+      "created_by_id": "{{user.id}}"
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "created_by_id": "{{user.id}}"
+    },
+    "delete": {
+      "created_by_id": "{{user.id}}"
+    }
+  }
+}

@@ -1,5 +1,3 @@
-const db = globalThis.__B44_DB__ || { auth:{ isAuthenticated: async()=>false, me: async()=>null }, entities:new Proxy({}, { get:()=>({ filter:async()=>[], get:async()=>null, create:async()=>({}), update:async()=>({}), delete:async()=>({}) }) }), integrations:{ Core:{ UploadFile:async()=>({ file_url:'' }) } } };
-
 # AGENTS.md
 
 ## Project Context
@@ -10,8 +8,8 @@ Start with `README.md` for local setup and the publish workflow.
 
 ## Base44 References
 
-- CLI overview: https://docs.db.com/developers/references/cli/get-started/overview.md
-- Agent skills: https://docs.db.com/developers/backend/overview/skills.md
+- CLI overview: https://docs.base44.com/developers/references/cli/get-started/overview.md
+- Agent skills: https://docs.base44.com/developers/backend/overview/skills.md
 
 If your agent supports Agent Skills, install or update Base44 skills before Base44-specific work:
 
@@ -106,7 +104,7 @@ export const chatWithAssistant = createServerFn({ method: "POST" })
       name: "listOrders",
       description: "The caller's recent orders, optionally filtered by status",
       inputSchema: z.object({ status: z.string().optional() }),
-    }).server(({ status }) => db.entities.Order.filter(status ? { status } : {}, "-created_date", 20));
+    }).server(({ status }) => base44.entities.Order.filter(status ? { status } : {}, "-created_date", 20));
 
     return chat({
       adapter: gatewayModel(base44),

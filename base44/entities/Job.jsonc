@@ -1,0 +1,127 @@
+{
+  "type": "object",
+  "name": "Job",
+  "description": "A job listing the user added, or one imported from a public job feed. Never invented.",
+  "properties": {
+    "title": {
+      "type": "string"
+    },
+    "company": {
+      "type": "string"
+    },
+    "company_logo_url": {
+      "type": "string"
+    },
+    "location": {
+      "type": "string"
+    },
+    "country": {
+      "type": "string"
+    },
+    "remote_type": {
+      "type": "string",
+      "enum": [
+        "Remote",
+        "Hybrid",
+        "Onsite"
+      ],
+      "enumColors": [
+        "green",
+        "blue",
+        "purple"
+      ]
+    },
+    "employment_type": {
+      "type": "string",
+      "enum": [
+        "Full-time",
+        "Part-time",
+        "Contract",
+        "Internship",
+        "Freelance"
+      ],
+      "enumColors": [
+        "purple",
+        "blue",
+        "yellow",
+        "gray",
+        "pink"
+      ]
+    },
+    "career_level": {
+      "type": "string",
+      "enum": [
+        "Entry level",
+        "Mid level",
+        "Senior",
+        "Lead",
+        "Executive"
+      ],
+      "enumColors": [
+        "blue",
+        "purple",
+        "green",
+        "yellow",
+        "red"
+      ]
+    },
+    "salary_min": {
+      "type": "number"
+    },
+    "salary_max": {
+      "type": "number"
+    },
+    "salary_currency": {
+      "type": "string"
+    },
+    "date_posted": {
+      "type": "date"
+    },
+    "application_deadline": {
+      "type": "date"
+    },
+    "source": {
+      "type": "string"
+    },
+    "source_url": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "apply_email": {
+      "type": "string"
+    },
+    "industry": {
+      "type": "string"
+    },
+    "eligibility_info": {
+      "type": "string"
+    },
+    "last_verified_date": {
+      "type": "date"
+    },
+    "is_demo": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "required": [
+    "title",
+    "company"
+  ],
+  "rls": {
+    "read": {
+      "created_by_id": "{{user.id}}"
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "created_by_id": "{{user.id}}"
+    },
+    "delete": {
+      "created_by_id": "{{user.id}}"
+    }
+  }
+}

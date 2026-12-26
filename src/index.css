@@ -1,0 +1,174 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 240 24% 9%;
+    --card: 0 0% 100%;
+    --card-foreground: 240 24% 9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 24% 9%;
+    --primary: 252 100% 62%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 240 20% 96%;
+    --secondary-foreground: 240 24% 12%;
+    --muted: 240 20% 96%;
+    --muted-foreground: 240 7% 42%;
+    --accent: 252 100% 97%;
+    --accent-foreground: 252 70% 38%;
+    --destructive: 0 72% 48%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 240 14% 90%;
+    --input: 240 14% 89%;
+    --ring: 252 100% 62%;
+    --radius: 0.875rem;
+
+    --surface: 240 33% 98%;
+    --brand-violet: 252 100% 62%;
+    --brand-violet-soft: 258 100% 73%;
+    --brand-pink: 291 65% 62%;
+    --brand-lime: 88 60% 38%;
+
+    --grad-1: #5b3df5;
+    --grad-2: #9b5de5;
+    --grad-3: #d6459b;
+
+    --chart-1: 252 100% 62%;
+    --chart-2: 291 65% 62%;
+    --chart-3: 88 55% 45%;
+    --chart-4: 199 89% 48%;
+    --chart-5: 32 95% 55%;
+
+    --font-heading: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-body: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-display: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 240 10% 30%;
+    --sidebar-primary: 252 100% 62%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 252 100% 97%;
+    --sidebar-accent-foreground: 252 70% 38%;
+    --sidebar-border: 240 14% 90%;
+    --sidebar-ring: 252 100% 62%;
+  }
+
+  .dark {
+    --background: 240 27% 6%;
+    --foreground: 250 40% 98%;
+    --card: 240 22% 9%;
+    --card-foreground: 250 40% 98%;
+    --popover: 240 22% 9%;
+    --popover-foreground: 250 40% 98%;
+    --primary: 258 100% 73%;
+    --primary-foreground: 240 30% 8%;
+    --secondary: 240 18% 14%;
+    --secondary-foreground: 250 40% 98%;
+    --muted: 240 18% 13%;
+    --muted-foreground: 245 10% 68%;
+    --accent: 258 45% 20%;
+    --accent-foreground: 258 100% 90%;
+    --destructive: 0 65% 55%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 240 16% 20%;
+    --input: 240 16% 20%;
+    --ring: 258 100% 73%;
+
+    --surface: 240 22% 10%;
+    --brand-violet: 258 100% 73%;
+    --brand-violet-soft: 258 100% 83%;
+    --brand-pink: 288 100% 83%;
+    --brand-lime: 88 100% 72%;
+
+    --grad-1: #b9a3ff;
+    --grad-2: #e6a6ff;
+    --grad-3: #c9ff72;
+
+    --chart-1: 258 100% 73%;
+    --chart-2: 288 100% 83%;
+    --chart-3: 88 100% 72%;
+    --chart-4: 199 89% 60%;
+    --chart-5: 32 95% 62%;
+
+    --sidebar-background: 240 24% 7%;
+    --sidebar-foreground: 245 12% 74%;
+    --sidebar-primary: 258 100% 73%;
+    --sidebar-primary-foreground: 240 30% 8%;
+    --sidebar-accent: 258 40% 18%;
+    --sidebar-accent-foreground: 258 100% 90%;
+    --sidebar-border: 240 16% 18%;
+    --sidebar-ring: 258 100% 73%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-background text-foreground font-body antialiased;
+    font-feature-settings: "cv02", "cv03", "cv04", "ss01";
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-heading tracking-tight;
+  }
+
+  ::selection {
+    background: hsl(var(--brand-violet) / 0.28);
+  }
+}
+
+@layer utilities {
+  .text-gradient {
+    background-image: linear-gradient(95deg, var(--grad-1) 4%, var(--grad-2) 52%, var(--grad-3) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .bg-aurora {
+    background-image:
+      radial-gradient(ellipse 60% 50% at 82% 0%, hsl(var(--brand-violet) / 0.22), transparent 70%),
+      radial-gradient(ellipse 50% 45% at 5% 20%, hsl(var(--brand-pink) / 0.12), transparent 70%);
+  }
+
+  .bg-grid-faint {
+    background-image:
+      linear-gradient(to right, hsl(var(--border) / 0.55) 1px, transparent 1px),
+      linear-gradient(to bottom, hsl(var(--border) / 0.55) 1px, transparent 1px);
+    background-size: 56px 56px;
+  }
+
+  .panel {
+    @apply rounded-2xl border border-border bg-card;
+  }
+
+  .shadow-soft {
+    box-shadow: 0 1px 2px hsl(240 24% 9% / 0.04), 0 12px 32px -12px hsl(240 24% 9% / 0.12);
+  }
+
+  .shadow-glow {
+    box-shadow: 0 18px 60px -20px hsl(var(--brand-violet) / 0.55);
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}

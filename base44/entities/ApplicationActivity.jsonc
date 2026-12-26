@@ -1,0 +1,56 @@
+{
+  "type": "object",
+  "name": "ApplicationActivity",
+  "description": "History entries for an application.",
+  "properties": {
+    "application_id": {
+      "type": "string"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "created",
+        "status_change",
+        "note",
+        "document",
+        "reminder",
+        "email"
+      ],
+      "enumColors": [
+        "gray",
+        "purple",
+        "blue",
+        "green",
+        "yellow",
+        "pink"
+      ]
+    },
+    "description": {
+      "type": "string"
+    },
+    "from_status": {
+      "type": "string"
+    },
+    "to_status": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "application_id",
+    "description"
+  ],
+  "rls": {
+    "read": {
+      "created_by_id": "{{user.id}}"
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "created_by_id": "{{user.id}}"
+    },
+    "delete": {
+      "created_by_id": "{{user.id}}"
+    }
+  }
+}

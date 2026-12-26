@@ -1,0 +1,78 @@
+{
+  "type": "object",
+  "name": "Reminder",
+  "description": "A follow-up, interview, deadline or career task the user wants to remember.",
+  "properties": {
+    "title": {
+      "type": "string"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "follow_up",
+        "interview",
+        "assessment_deadline",
+        "application_deadline",
+        "recruiter_response",
+        "career_task"
+      ],
+      "enumColors": [
+        "purple",
+        "yellow",
+        "blue",
+        "red",
+        "pink",
+        "gray"
+      ]
+    },
+    "due_date": {
+      "type": "date"
+    },
+    "notes": {
+      "type": "string"
+    },
+    "application_id": {
+      "type": "string"
+    },
+    "application_label": {
+      "type": "string"
+    },
+    "completed": {
+      "type": "boolean",
+      "default": false
+    },
+    "snoozed_until": {
+      "type": "date"
+    },
+    "email_sent": {
+      "type": "boolean",
+      "default": false
+    },
+    "calendar_event_id": {
+      "type": "string",
+      "description": "The Google Calendar event JobPilot created for this reminder."
+    },
+    "calendar_event_date": {
+      "type": "string",
+      "description": "The day that calendar event currently covers, so a changed due date updates the same event."
+    }
+  },
+  "required": [
+    "title",
+    "due_date"
+  ],
+  "rls": {
+    "read": {
+      "created_by_id": "{{user.id}}"
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "created_by_id": "{{user.id}}"
+    },
+    "delete": {
+      "created_by_id": "{{user.id}}"
+    }
+  }
+}
