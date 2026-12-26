@@ -1,0 +1,72 @@
+{
+  "type": "object",
+  "name": "JobSource",
+  "description": "A job feed, company board or saved search that the shared catalogue is filled from. Written by the server only.",
+  "properties": {
+    "source_key": {
+      "type": "string"
+    },
+    "provider": {
+      "type": "string",
+      "enum": [
+        "remotive",
+        "arbeitnow",
+        "remoteok",
+        "greenhouse",
+        "lever",
+        "ashby",
+        "jooble"
+      ]
+    },
+    "token": {
+      "type": "string"
+    },
+    "region": {
+      "type": "string"
+    },
+    "company": {
+      "type": "string"
+    },
+    "keywords": {
+      "type": "string"
+    },
+    "location": {
+      "type": "string"
+    },
+    "last_checked_at": {
+      "type": "string"
+    },
+    "last_error": {
+      "type": "string"
+    },
+    "job_count": {
+      "type": "number"
+    }
+  },
+  "required": [
+    "source_key",
+    "provider"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

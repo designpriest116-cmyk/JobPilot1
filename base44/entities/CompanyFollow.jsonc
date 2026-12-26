@@ -1,0 +1,34 @@
+{
+  "type": "object",
+  "name": "CompanyFollow",
+  "description": "A company whose career board the user follows.",
+  "properties": {
+    "source_key": {
+      "type": "string"
+    },
+    "company": {
+      "type": "string"
+    },
+    "careers_url": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "source_key",
+    "company"
+  ],
+  "rls": {
+    "read": {
+      "created_by_id": "{{user.id}}"
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "created_by_id": "{{user.id}}"
+    },
+    "delete": {
+      "created_by_id": "{{user.id}}"
+    }
+  }
+}

@@ -42,8 +42,8 @@ function DashboardPage() {
   const runReminderDigest = useServerFn(runMyReminderDigest);
   const runCalendarSync = useServerFn(syncCalendarReminders);
 
-  // At most once a day: refresh the job feeds and send the digest email. It runs here
-  // because this plan has no background scheduler, so opening the app is what triggers it.
+  // At most once a day: copy in new matching roles and send the digest email. The shared
+  // job catalogue refreshes on a schedule; matching it to this user happens here.
   useEffect(() => {
     if (digestStarted) return;
     digestStarted = true;

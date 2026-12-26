@@ -92,6 +92,10 @@
     "apply_email": {
       "type": "string"
     },
+    "partial_description": {
+      "type": "boolean",
+      "default": false
+    },
     "industry": {
       "type": "string"
     },

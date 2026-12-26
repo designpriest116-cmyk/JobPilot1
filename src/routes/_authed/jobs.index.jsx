@@ -1,11 +1,13 @@
 import { base44 } from "@/api/base44Client";
 import { useEffect, useMemo, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Loader2, Plus, Search, Sparkles } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
+import { Building2, Loader2, Plus, RefreshCw, Search, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 
 import PageHeader from "@/components/common/PageHeader";
 import EmptyState from "@/components/common/EmptyState";
+import CompaniesDialog from "@/components/jobs/CompaniesDialog";
 import JobCard from "@/components/jobs/JobCard";
 import JobFormDialog from "@/components/jobs/JobFormDialog";
 import { Input } from "@/components/ui/input";
@@ -15,6 +17,7 @@ import { EMPLOYMENT_TYPES, JOB_LEVELS, REMOTE_TYPES } from "@/lib/constants";
 import { DEMO_JOBS } from "@/lib/demo-jobs";
 import { addJobToApplications } from "@/lib/applications";
 import { items } from "@/lib/db";
+import { refreshJobFeed } from "@/lib/server-fns";
 
 export const Route = createFileRoute("/_authed/jobs/")({
   head: () => ({ meta: [{ title: "Find jobs — JobPilot" }] }),
@@ -35,6 +38,9 @@ function JobsPage() {
   const [savedIds, setSavedIds] = useState([]);
   const [loading, setLoading] = useState(true);
   const [addOpen, setAddOpen] = useState(false);
+  const [companiesOpen, setCompaniesOpen] = useState(false);
+  const [checking, setChecking] = useState(false);
+  const runRefresh = useServerFn(refreshJobFeed);
   const [seeding, setSeeding] = useState(false);
   const [page, setPage] = useState(1);
 
@@ -133,6 +139,21 @@ function JobsPage() {
     await load();
   };
 
+  const checkForJobs = async () => {
+    setChecking(true);
+    try {
+      const { added, failing } = await runRefresh();
+      const description = failing.length ? `Could not be checked right now: ${failing.join(", ")}.` : undefined;
+      if (added) toast.success(`${added} new role${added === 1 ? "" : "s"} matched your profile.`, { description });
+      else toast.message("No new roles match your profile yet.", { description });
+      if (added) await load();
+    } catch {
+      toast.error("New jobs could not be checked. Please try again.");
+    } finally {
+      setChecking(false);
+    }
+  };
+
   const loadDemoListings = async () => {
     setSeeding(true);
     try {
@@ -157,7 +178,7 @@ function JobsPage() {
     <div>
       <PageHeader
         title="Find jobs"
-        description="Listings come from public job feeds and from roles you add yourself. JobPilot never scrapes boards that forbid it, and never invents openings."
+        description="Listings come from public job feeds, companies you follow and roles you add yourself. JobPilot never scrapes boards that forbid it, and never invents openings."
         actions={
           <>
             {jobs.length === 0 && !loading ? (
@@ -166,6 +187,13 @@ function JobsPage() {
                 Load demo listings
               </Button>
             ) : null}
+            <Button variant="outline" onClick={() => setCompaniesOpen(true)} className="gap-1.5">
+              <Building2 className="h-3.5 w-3.5" /> Companies
+            </Button>
+            <Button variant="outline" onClick={checkForJobs} disabled={checking} className="gap-1.5">
+              {checking ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5" />}
+              Check for new jobs
+            </Button>
             <Button onClick={() => setAddOpen(true)} className="gap-1.5 bg-primary text-primary-foreground">
               <Plus className="h-3.5 w-3.5" /> Add job
             </Button>
@@ -229,7 +257,7 @@ function JobsPage() {
           description={
             jobs.length
               ? "Try clearing a filter or searching for a different role."
-              : "Add a role from a listing you found, or load six clearly marked demo listings to explore the product."
+              : "Check for new jobs, follow a company or add a role you found. You can also load six clearly marked demo listings to explore."
           }
           action={
             <div className="flex flex-wrap justify-center gap-2">
@@ -283,6 +311,7 @@ function JobsPage() {
       )}
 
       <JobFormDialog open={addOpen} onOpenChange={setAddOpen} onSave={createJob} />
+      <CompaniesDialog open={companiesOpen} onOpenChange={setCompaniesOpen} onJobsAdded={load} />
     </div>
   );
 }

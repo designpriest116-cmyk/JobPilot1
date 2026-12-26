@@ -5,6 +5,8 @@ import { PLAN_LIMITS } from "@/lib/constants";
 import { findApplyEmail, isEmail } from "@/lib/apply-email";
 import { recordApplication } from "@/lib/apply.server";
 import { getMessage, getProfile, listMessageIds, normalizeMessage, sendMessage } from "@/lib/gmail.server";
+import { followCompany, syncJobs, unfollowCompany } from "@/lib/job-feed.server";
+import { fetchPage, parseJobPosting } from "@/lib/page-import.server";
 import { runDigestForUser } from "@/lib/digest.server";
 
 const GMAIL_CONNECTOR_ID = "6b168ffc62c788d36f754e9a";
@@ -794,154 +796,41 @@ export const sendReminderEmail = createServerFn({ method: "POST" })
 
 // ---------------------------------------------------------------------------
 // JOB FEEDS, DAILY DIGEST AND THE ASSISTED APPLY QUEUE
-// JobPilot reads only public, employer-published feeds. It never scrapes a board
-// that forbids it, and it sends an application only after the candidate approves it.
+// JobPilot reads public feeds, companies' own job boards and pages the user points it to.
+// It never scrapes a board that forbids it, and it sends an application only after the candidate approves it.
 // ---------------------------------------------------------------------------
 
-const employmentType = (value) => {
-  const text = String(value || "").toLowerCase().replace(/[_-]/g, " ");
-  if (text.includes("part")) return "Part-time";
-  if (text.includes("contract")) return "Contract";
-  if (text.includes("intern")) return "Internship";
-  if (text.includes("freelance")) return "Freelance";
-  return "Full-time";
-};
-
-const plainText = (value) =>
-  String(value || "")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/&nbsp;/g, " ")
-    .replace(/&amp;/g, "&")
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, 6000);
-
-const FEED_SOURCES = [
-  {
-    name: "Remotive",
-    url: "https://remotive.com/api/remote-jobs?limit=40",
-    map: (raw) =>
-      (raw?.jobs || []).map((job) => ({
-        title: job.title,
-        company: job.company_name,
-        location: job.candidate_required_location || "Remote",
-        remote_type: "Remote",
-        employment_type: employmentType(job.job_type),
-        description: plainText(job.description),
-        apply_email: findApplyEmail(job.description),
-        source: "Remotive",
-        source_url: job.url,
-        company_logo_url: job.company_logo_url || "",
-        date_posted: job.publication_date || "",
-      })),
-  },
-  {
-    name: "Arbeitnow",
-    url: "https://www.arbeitnow.com/api/job-board-api",
-    map: (raw) =>
-      (raw?.data || []).map((job) => ({
-        title: job.title,
-        company: job.company_name,
-        location: job.location || "",
-        remote_type: job.remote ? "Remote" : "Onsite",
-        employment_type: employmentType(Array.isArray(job.job_types) ? job.job_types[0] : ""),
-        description: plainText(job.description),
-        apply_email: findApplyEmail(job.description),
-        source: "Arbeitnow",
-        source_url: job.url,
-        date_posted: job.created_at ? new Date(job.created_at * 1000).toISOString() : "",
-      })),
-  },
-  {
-    name: "RemoteOK",
-    url: "https://remoteok.com/api",
-    map: (raw) =>
-      (Array.isArray(raw) ? raw : [])
-        .filter((job) => job && job.position)
-        .map((job) => ({
-          title: job.position,
-          company: job.company,
-          location: job.location || "Remote",
-          remote_type: "Remote",
-          employment_type: "Full-time",
-          description: plainText(job.description),
-        apply_email: findApplyEmail(job.description),
-          source: "RemoteOK",
-          source_url: job.url || (job.slug ? `https://remoteok.com/remote-jobs/${job.slug}` : ""),
-          company_logo_url: job.company_logo || "",
-          date_posted: job.date || "",
-        })),
-  },
-];
-
-const feedKeywords = (preferences, profile) => {
-  const words = [...(preferences?.keywords || []), profile?.desired_title || "", ...(profile?.skills || [])]
-    .join(" ")
-    .toLowerCase()
-    .split(/[\s,]+/)
-    .filter((word) => word.length > 2);
-  return [...new Set(words)];
-};
-
-const refreshFeed = async (base44) => {
-  const preferences = asList(await base44.entities.CareerPreferences.list({ limit: 1 }))[0] || null;
-  const profile = asList(await base44.entities.UserProfile.list({ limit: 1 }))[0] || null;
-  const include = feedKeywords(preferences, profile);
-  const exclude = (preferences?.excluded_keywords || []).map((word) => String(word).toLowerCase()).filter(Boolean);
-
-  const existing = new Set(
-    asList(await base44.entities.Job.list({ limit: 500 }))
-      .map((job) => job.source_url)
-      .filter(Boolean),
-  );
-
-  const batches = await Promise.all(
-    FEED_SOURCES.map(async (source) => {
-      try {
-        const response = await fetch(source.url, { headers: { Accept: "application/json" } });
-        if (!response.ok) return [];
-        return source.map(await response.json());
-      } catch {
-        return [];
-      }
-    }),
-  );
-
-  const seen = new Set();
-  const picks = [];
-  for (const job of batches.flat()) {
-    const url = String(job.source_url || "").trim();
-    if (!url || !job.title || !job.company) continue;
-    if (existing.has(url) || seen.has(url)) continue;
-    const haystack = `${job.title} ${job.company} ${job.description || ""}`.toLowerCase();
-    if (exclude.some((word) => haystack.includes(word))) continue;
-    if (include.length && !include.some((word) => haystack.includes(word))) continue;
-    seen.add(url);
-    picks.push({ ...job, last_verified_date: new Date().toISOString() });
-    if (picks.length >= 24) break;
-  }
-
-  if (!picks.length) return { added: 0 };
-
-  // Two tabs (or a double-mounted page) can both pass the check above, so re-check
-  // immediately before writing: only this read is close enough to the write to rely on.
-  const alreadyStored = new Set(
-    asList(
-      await base44.entities.Job.filter(
-        { source_url: { $in: picks.map((job) => job.source_url) } },
-        { limit: 100 },
-      ),
-    ).map((job) => job.source_url),
-  );
-  const toCreate = picks.filter((job) => !alreadyStored.has(job.source_url));
-  if (!toCreate.length) return { added: 0 };
-  await base44.entities.Job.bulkCreate(toCreate);
-  return { added: toCreate.length };
-};
+const importLink = z.object({ url: z.string().trim().min(1).max(2000) });
 
 export const refreshJobFeed = createServerFn({ method: "POST" })
   .middleware([requireUser])
-  .handler(async ({ context }) => refreshFeed(context.getBase44()));
+  .handler(async ({ context }) => syncJobs(context.getBase44()));
+
+export const followCompanyBoard = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(importLink)
+  .handler(async ({ data, context }) => followCompany(context.getBase44(), data.url));
+
+export const unfollowCompanyBoard = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(z.object({ id: z.string().min(1).max(64) }))
+  .handler(async ({ data, context }) => unfollowCompany(context.getBase44(), data.id));
+
+// Reads the details an employer published for search engines, so the user can check and save them.
+export const importJobFromLink = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(importLink)
+  .handler(async ({ data }) => {
+    const page = await fetchPage(data.url);
+    const job = parseJobPosting(page.html, page.url);
+    if (!job) {
+      throw Object.assign(
+        new Error("That page does not publish its job details in a form that can be read. Copy them in by hand."),
+        { status: 422 },
+      );
+    }
+    return job;
+  });
 
 // Runs at most once every 20 hours, when the user opens the app: it refreshes the
 // feeds, then sends one email and one in-app notification summarising what is new.
@@ -957,7 +846,8 @@ export const dailyJobDigest = createServerFn({ method: "POST" })
       if (hours < 20) return { skipped: true };
     }
 
-    const feed = await refreshFeed(base44);
+    // A job site being down must not hold back the replies.
+    const feed = await syncJobs(base44).catch(() => ({ added: 0 }));
 
     const cutoff = Date.now() - 24 * 3600 * 1000;
     const jobs = asList(await base44.entities.Job.list({ limit: 20, sort: "-created_date" }))

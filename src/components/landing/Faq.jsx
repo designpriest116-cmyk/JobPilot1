@@ -8,7 +8,7 @@ const QUESTIONS = [
   },
   {
     q: "Where do the job listings come from?",
-    a: "From public job feeds such as Remotive, Arbeitnow and RemoteOK, and from listings you add yourself. JobPilot does not scrape LinkedIn or Indeed, and never invents listings. Every job shows its source and the date it was last verified.",
+    a: "From public job feeds such as Remotive, Arbeitnow and RemoteOK, from the job boards of companies you follow, and from listings you add yourself. JobPilot does not scrape LinkedIn or Indeed, and never invents listings. Every job shows its source and the date it was last verified.",
   },
   {
     q: "Will it guarantee me a job or an interview?",

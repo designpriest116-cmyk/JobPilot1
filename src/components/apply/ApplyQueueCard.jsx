@@ -1,4 +1,5 @@
-import { ExternalLink, Sparkles } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { ExternalLink, FileText, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatDate } from "@/lib/format";
 
@@ -35,9 +36,17 @@ export default function ApplyQueueCard({ job, fit, disabled, onPrepare }) {
       </div>
 
       <div className="mt-3 flex flex-wrap gap-2">
-        <Button size="sm" onClick={() => onPrepare(job)} disabled={disabled} className="gap-1.5 bg-primary text-primary-foreground">
-          <Sparkles className="h-3.5 w-3.5" /> Prepare application
-        </Button>
+        {job.partial_description ? (
+          <Button asChild size="sm" className="gap-1.5 bg-primary text-primary-foreground">
+            <Link to="/jobs/$jobId" params={{ jobId: job.id }}>
+              <FileText className="h-3.5 w-3.5" /> Add full description
+            </Link>
+          </Button>
+        ) : (
+          <Button size="sm" onClick={() => onPrepare(job)} disabled={disabled} className="gap-1.5 bg-primary text-primary-foreground">
+            <Sparkles className="h-3.5 w-3.5" /> Prepare application
+          </Button>
+        )}
         {job.source_url ? (
           <Button asChild size="sm" variant="outline" className="gap-1.5">
             <a href={job.source_url} target="_blank" rel="noreferrer">

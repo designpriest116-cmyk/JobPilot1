@@ -6,6 +6,7 @@ import { ArrowLeft, Bookmark, BookmarkCheck, ExternalLink, Loader2, Sparkles } f
 import { toast } from "sonner";
 
 import EmptyState from "@/components/common/EmptyState";
+import FullDescriptionForm from "@/components/jobs/FullDescriptionForm";
 import MatchResult from "@/components/ai/MatchResult";
 import { Button } from "@/components/ui/button";
 import { useProfile } from "@/hooks/useProfile";
@@ -215,6 +216,9 @@ function JobDetailPage() {
                 No description was saved for this listing. Add it so the AI tools can analyze the role properly.
               </p>
             )}
+            {job.partial_description ? (
+              <FullDescriptionForm job={job} onSaved={(fields) => setJob((current) => ({ ...current, ...fields }))} />
+            ) : null}
           </section>
 
           {job.eligibility_info ? (
@@ -268,7 +272,7 @@ function JobDetailPage() {
           <section className="rounded-2xl border border-border bg-card p-5">
             <h2 className="mb-2 text-[13px] font-bold">Next steps</h2>
             <div className="space-y-2">
-              {!job.is_demo ? (
+              {!job.is_demo && !job.partial_description ? (
                 <Button asChild className="w-full justify-start bg-primary text-[12px] text-primary-foreground">
                   <Link to="/apply" search={{ job: job.id }}>
                     Prepare application

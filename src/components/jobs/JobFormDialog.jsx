@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { findApplyEmail, isEmail } from "@/lib/apply-email";
 import { CURRENCIES, EMPLOYMENT_TYPES, INDUSTRIES, JOB_LEVELS, REMOTE_TYPES } from "@/lib/constants";
+import { importJobFromLink } from "@/lib/server-fns";
 
 const EMPTY = {
   title: "",
@@ -34,6 +36,28 @@ export default function JobFormDialog({ open, onOpenChange, onSave, initial }) {
   const [form, setForm] = useState({ ...EMPTY, ...(initial || {}) });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const runImport = useServerFn(importJobFromLink);
+  const [link, setLink] = useState("");
+  const [reading, setReading] = useState(false);
+  const [readNote, setReadNote] = useState("");
+  const [linkError, setLinkError] = useState("");
+
+  const readLink = async () => {
+    setReading(true);
+    setLinkError("");
+    setReadNote("");
+    try {
+      const job = await runImport({ data: { url: link } });
+      const filled = Object.fromEntries(Object.entries(job).filter(([, value]) => value !== ""));
+      // Start from a clean form, so nothing from an earlier link is mixed into this job.
+      setForm({ ...EMPTY, ...filled });
+      setReadNote("Details filled in from the page. Check them before you save.");
+    } catch (err) {
+      setLinkError(err?.message || "That page could not be read. Copy the details in by hand.");
+    } finally {
+      setReading(false);
+    }
+  };
 
   const update = (key, value) => setForm((current) => ({ ...current, [key]: value }));
 
@@ -60,6 +84,8 @@ export default function JobFormDialog({ open, onOpenChange, onSave, initial }) {
         last_verified_date: new Date().toISOString(),
       });
       setForm(EMPTY);
+      setLink("");
+      setReadNote("");
       onOpenChange(false);
     } catch {
       setError("We could not save this job. Please try again.");
@@ -74,12 +100,36 @@ export default function JobFormDialog({ open, onOpenChange, onSave, initial }) {
         <DialogHeader>
           <DialogTitle>Add a job</DialogTitle>
           <DialogDescription>
-            Paste the details from the original listing, or paste its URL and add the
-            description yourself.
+            Paste a link to the job and let JobPilot read it, or fill in the details yourself.
           </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={submit} className="space-y-4">
+          <div className="space-y-1.5">
+            <Label htmlFor="job-link">Link to the job</Label>
+            <div className="flex gap-2">
+              <Input
+                id="job-link"
+                value={link}
+                onChange={(e) => setLink(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key !== "Enter") return;
+                  e.preventDefault(); // Enter here reads the link; it must not save the form.
+                  if (link.trim() && !reading) readLink();
+                }}
+                placeholder="https://company.com/careers/product-designer"
+              />
+              <Button type="button" variant="outline" onClick={readLink} disabled={reading || !link.trim()}>
+                {reading ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : null}
+                Read page
+              </Button>
+            </div>
+            <p className="text-[11px] text-muted-foreground">
+              {readNote || "Works on many company career pages. LinkedIn, Indeed and Glassdoor do not allow it."}
+            </p>
+            {linkError ? <p role="alert" className="text-[12px] text-destructive">{linkError}</p> : null}
+          </div>
+
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="job-title">Job title *</Label>

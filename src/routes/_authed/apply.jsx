@@ -210,7 +210,7 @@ function ApplyQueuePage() {
             <EmptyState
               icon={Send}
               title="Nothing waiting to apply"
-              description="New roles from the job feeds land here. Refresh the feeds from Find jobs, or add a role yourself."
+              description="New roles that match your profile land here. Check for new jobs on Find jobs, follow a company, or add a role yourself."
               action={
                 <Button asChild className="bg-primary text-primary-foreground">
                   <Link to="/jobs">Find jobs</Link>

@@ -18,7 +18,7 @@ export function rankJob(job, profile, preferences) {
   const everything = `${title} ${fold(job?.description)}`;
 
   if ((preferences?.excluded_keywords || []).some((word) => contains(everything, fold(word)))) {
-    return { score: 0, matched: [], excluded: true };
+    return { score: 0, matched: [], excluded: true, relevant: false };
   }
 
   const titleWords = unique(
@@ -38,5 +38,7 @@ export function rankJob(job, profile, preferences) {
   const place = fold(`${job?.location} ${job?.country}`);
   if ([...(profile?.preferred_locations || []), profile?.country].some((item) => contains(place, fold(item)))) score += 7;
 
-  return { score: Math.round(score), matched, excluded: false };
+  // Location and work style alone never make a role relevant. With nothing to compare, any role may be.
+  const relevant = titleHits > 0 || matched.length > 0 || (!titleWords.length && !terms.length);
+  return { score: Math.round(score), matched, excluded: false, relevant };
 }
