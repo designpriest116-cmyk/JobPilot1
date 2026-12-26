@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Link } from "@tanstack/react-router";
-import { Check, Download, ExternalLink, Loader2, Send, SkipForward, TriangleAlert } from "lucide-react";
+import { Check, Download, FormInput, ExternalLink, Loader2, Send, SkipForward, TriangleAlert } from "lucide-react";
 import { toast } from "sonner";
 
 import { base44 } from "@/api/base44Client";
@@ -23,6 +23,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { cvPdf, letterPdf, savePdf } from "@/lib/application-pdf";
 import { isEmail } from "@/lib/apply-email";
 import { matchBand } from "@/lib/constants";
+import { extensionPack, hasExtension, sendToExtension } from "@/lib/extension";
 import { markApplicationSubmitted, sendApplication } from "@/lib/server-fns";
 import { headerOf, placeholdersIn, unprintable, unsupportedClaims } from "@/lib/tailored-cv";
 import { cn } from "@/lib/utils";
@@ -56,7 +57,7 @@ function Points({ title, items }) {
 
 // Everything the user reads, edits and approves for one application. `sourceText` is their
 // own résumé and profile, which the tailored CV is checked against.
-export default function ApplicationReview({ draft, sourceText, onEdit, onDone, onSkip }) {
+export default function ApplicationReview({ draft, profile, sourceText, onEdit, onDone, onSkip }) {
   const runSend = useServerFn(sendApplication);
   const runMark = useServerFn(markApplicationSubmitted);
   const [cv, setCv] = useState(draft.tailored_resume || "");
@@ -131,6 +132,15 @@ export default function ApplicationReview({ draft, sourceText, onEdit, onDone, o
       const name = `${draft.company} - ${draft.job_title}`.replace(/[\\/:*?"<>|]+/g, " ");
       savePdf(await cvPdf(cv), `CV - ${name}.pdf`);
       savePdf(await letterPdf(letter, headerOf(cv)), `Cover letter - ${name}.pdf`);
+    });
+
+  const fillForm = () =>
+    run("fill", async () => {
+      await persist();
+      const [cvFile, letterFile] = await Promise.all([cvPdf(cv), letterPdf(letter, headerOf(cv))]);
+      const ok = await sendToExtension(extensionPack({ draft, profile, cv, letter, cvPdf: cvFile, letterPdf: letterFile }));
+      if (!ok) throw new Error("The JobPilot extension did not answer. Reload this page and try again, or download the PDFs.");
+      toast.success("The employer's page is opening. Click the JobPilot icon in your browser there to fill the form.");
     });
 
   const send = () =>
@@ -312,6 +322,17 @@ export default function ApplicationReview({ draft, sourceText, onEdit, onDone, o
         <Button size="sm" variant="outline" onClick={download} disabled={Boolean(busy) || !complete} className="gap-1.5">
           {spinner("download", Download)} Download PDFs
         </Button>
+        {/^https:/i.test(draft.source_url || "") && hasExtension() ? (
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={fillForm}
+            disabled={Boolean(busy) || !complete || placeholders.length > 0 || missingGlyphs.length > 0}
+            className="gap-1.5"
+          >
+            {spinner("fill", FormInput)} Fill the employer&apos;s form
+          </Button>
+        ) : null}
         {draft.source_url ? (
           <Button asChild size="sm" variant="outline" className="gap-1.5">
             <a href={draft.source_url} target="_blank" rel="noreferrer">

@@ -4,13 +4,13 @@ import globals from "globals";
 
 export default [
   {
-    ignores: ["node_modules", "dist", ".wrangler", ".tanstack", "src/routeTree.gen.ts", "src/components/ui/**"],
+    ignores: ["node_modules", "dist", ".wrangler", ".tanstack", "extension/dist", "src/routeTree.gen.ts", "src/components/ui/**"],
   },
   pluginJs.configs.recommended,
   {
     files: ["**/*.{js,jsx}"],
     languageOptions: {
-      globals: { ...globals.browser, ...globals.node },
+      globals: { ...globals.browser, ...globals.node, chrome: "readonly" },
       parserOptions: { ecmaVersion: "latest", sourceType: "module", ecmaFeatures: { jsx: true } },
     },
     plugins: { "react-hooks": pluginReactHooks },

@@ -41,3 +41,13 @@ There is no `index.html`: the HTML document is rendered on the server from `src/
 ## Scheduled job refresh
 
 `base44/functions/refresh-job-catalog` updates the shared job catalogue. In the Base44 editor, create a workflow with a scheduled trigger (every 6 hours) and one step that runs `refresh-job-catalog`. The function declares no schedule itself, because Base44 replaced function automations with workflows. Without the workflow, sources still refresh when a user opens the app or checks for new jobs.
+
+## Browser extension
+
+`extension/` is a Chrome and Edge extension that fills an employer's application form from an application prepared in JobPilot. The user starts it from the application, clicks the extension's icon on the employer's page, checks the form and submits it. It never submits a form, holds no sign-in, and keeps one application in memory for up to 4 hours.
+
+```bash
+npm run build:extension -- https://your-app-address
+```
+
+To try it, open `chrome://extensions`, turn on Developer mode, choose **Load unpacked** and select `extension/dist`, then reload JobPilot. To offer it to users, zip the contents of `extension/dist` and publish it from a Chrome Web Store developer account. Rebuild it if the app's address changes.

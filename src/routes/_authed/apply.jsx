@@ -23,7 +23,10 @@ import { prepareApplication } from "@/lib/server-fns";
 
 export const Route = createFileRoute("/_authed/apply")({
   head: () => ({ meta: [{ title: "Apply queue — JobPilot" }] }),
-  validateSearch: (search) => ({ job: typeof search.job === "string" ? search.job : undefined }),
+  validateSearch: (search) => ({
+    job: typeof search.job === "string" ? search.job : undefined,
+    draft: typeof search.draft === "string" ? search.draft : undefined,
+  }),
   component: ApplyQueuePage,
 });
 
@@ -41,6 +44,7 @@ function ApplyQueuePage() {
   const [resumeId, setResumeId] = useState("");
   const [current, setCurrent] = useState(null); // { job, draft, error } shown in the dialog
   const preparing = useRef(new Set());
+  const linkOpened = useRef(false);
   const { jobs, applications, resumes, drafts, profile, preferences } = data;
 
   const load = async () => {
@@ -72,6 +76,16 @@ function ApplyQueuePage() {
   const resume =
     resumes.find((item) => item.id === resumeId) || resumes.find((item) => item.is_default) || resumes[0] || null;
   const scheduled = drafts.filter((draft) => draft.status === "scheduled");
+  // The browser extension links back here so the user can record what they submitted.
+  const linked = search.draft && !linkOpened.current ? drafts.find((item) => item.id === search.draft) : null;
+  useEffect(() => {
+    if (!linked) return;
+    linkOpened.current = true;
+    if (OPEN.includes(linked.status)) {
+      setCurrent({ job: { id: linked.job_id, title: linked.job_title, company: linked.company }, draft: linked });
+    }
+  }, [linked]);
+
   const openDrafts = drafts.filter((draft) => OPEN.includes(draft.status));
 
   const queue = useMemo(() => {
@@ -117,6 +131,7 @@ function ApplyQueuePage() {
 
   const reviewProps = (draft) => ({
     draft,
+    profile,
     sourceText: sourceFor(draft),
     onEdit: (fields) =>
       setData((state) => ({
