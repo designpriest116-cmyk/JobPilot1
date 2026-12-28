@@ -21,7 +21,7 @@ base44 dev     # local backend + app together
 
 ```bash
 npm run build         # -> dist/client (assets) + dist/server (the Worker)
-base44 deploy         # or publish from the Base44 builder
+base44 deploy --build --git-hash "$(git rev-parse HEAD)"   # or publish from the Base44 builder
 ```
 
 There is no `index.html`: the HTML document is rendered on the server from `src/routes/__root.jsx`. The build runs through the [Cloudflare Vite plugin](https://developers.cloudflare.com/workers/vite-plugin/), so dev and build both execute server code in `workerd`.
