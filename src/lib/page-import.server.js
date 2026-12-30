@@ -11,22 +11,29 @@ const AGENT = "JobPilot";
 // These sites' terms forbid automated reading, whatever their pages contain.
 const FORBIDDEN = /(^|\.)(linkedin|indeed|glassdoor)\.[a-z.]+$/i;
 
-export class ImportError extends Error {}
+// `gone` means there is no such page. `url` is the last address reached.
+export class ImportError extends Error {
+  constructor(message, { gone = false, url = "" } = {}) {
+    super(message);
+    this.gone = gone;
+    this.url = url;
+  }
+}
 
 export function checkUrl(value) {
   let url;
   try {
     url = new URL(String(value || "").trim());
   } catch {
-    throw new ImportError("That does not look like a web link. Paste the full address, starting with https://");
+    throw new ImportError("That does not look like a web link. Paste the full address, starting with https://", { gone: true });
   }
   const host = url.hostname.toLowerCase();
   const isPublic = /^(?:[a-z0-9-]+\.)+[a-z][a-z0-9-]*$/.test(host) && !/\.(local|localhost|internal|intranet|lan|home|corp|test|arpa)$/.test(host);
   if (url.protocol !== "https:" || url.port || url.username || url.password || !isPublic) {
-    throw new ImportError("Only public https:// links can be read.");
+    throw new ImportError("Only public https:// links can be read.", { gone: true });
   }
   if (FORBIDDEN.test(host)) {
-    throw new ImportError("This site does not allow apps to read its pages. Copy the details in by hand, or look for the job on the company's own site.");
+    throw new ImportError("This site does not allow apps to read its pages. Copy the details in by hand, or look for the job on the company's own site.", { url: url.href });
   }
   return url;
 }
@@ -102,7 +109,7 @@ export async function fetchPage(link) {
       const rules = robots.ok ? await readText(robots) : "";
       if (!robots.ok) await robots.body?.cancel();
       if (!robotsAllow(rules, url.pathname + url.search)) {
-        throw new ImportError("This site asks apps not to read that page. Copy the details in by hand.");
+        throw new ImportError("This site asks apps not to read that page. Copy the details in by hand.", { url: url.href });
       }
       const response = await get(url, signal);
       if (response.status >= 300 && response.status < 400 && response.headers.get("location")) {
@@ -110,15 +117,18 @@ export async function fetchPage(link) {
         url = checkUrl(new URL(response.headers.get("location"), url).href); // every hop is checked again
         continue;
       }
-      if (!response.ok) throw new ImportError(`The site answered with an error (${response.status}). The job may have closed.`);
-      if (!/html/i.test(response.headers.get("content-type") || "")) throw new ImportError("That link is not a web page.");
+      if (!response.ok) {
+        const gone = response.status === 404 || response.status === 410;
+        throw new ImportError(`The site answered with an error (${response.status}). The job may have closed.`, { gone, url: url.href });
+      }
+      if (!/html/i.test(response.headers.get("content-type") || "")) throw new ImportError("That link is not a web page.", { gone: true });
       return { url: url.href, html: await readText(response) };
     }
   } catch (error) {
     if (error instanceof ImportError) throw error;
-    throw new ImportError("That page could not be reached. Check the link and try again.");
+    throw new ImportError("That page could not be reached. Check the link and try again.", { gone: !signal.aborted, url: url.href });
   }
-  throw new ImportError("That link redirects too many times.");
+  throw new ImportError("That link redirects too many times.", { gone: true });
 }
 
 const list = (value) => (Array.isArray(value) ? value : value ? [value] : []);

@@ -96,6 +96,10 @@
       "type": "boolean",
       "default": false
     },
+    "found_by": {
+      "type": "string",
+      "description": "web_job_search when JobPilot found the job on the open web."
+    },
     "industry": {
       "type": "string"
     },

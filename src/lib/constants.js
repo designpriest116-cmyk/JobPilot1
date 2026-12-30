@@ -82,8 +82,8 @@ export function emailCategoryLabel(value) {
 }
 
 export const PLAN_LIMITS = {
-  free: { savedJobs: 10, aiGenerations: 5, resumes: 1, applications: 25 },
-  pro: { savedJobs: 500, aiGenerations: 150, resumes: 10, applications: 1000 },
+  free: { savedJobs: 10, aiGenerations: 5, webSearches: 8, autoSearchDays: 7, resumes: 1, applications: 25 },
+  pro: { savedJobs: 500, aiGenerations: 150, webSearches: 60, autoSearchDays: 1, resumes: 10, applications: 1000 },
 };
 
 export const PLANS = [
@@ -96,6 +96,7 @@ export const PLANS = [
       "Application tracker and pipeline",
       "10 saved jobs",
       "5 AI generations per month",
+      "8 web job searches per month",
       "1 résumé",
       "Reminders and notifications",
     ],
@@ -108,6 +109,7 @@ export const PLANS = [
     features: [
       "Unlimited tracking and saved jobs",
       "150 AI generations per month",
+      "60 web job searches per month",
       "Cover letters, tailoring and ATS analysis",
       "Interview prep and professional summaries",
       "Career insights and advanced reminders",

@@ -10,6 +10,7 @@ import ApplyPackDialog from "@/components/apply/ApplyPackDialog";
 import ApplyQueueCard from "@/components/apply/ApplyQueueCard";
 import AutoApplyCard from "@/components/apply/AutoApplyCard";
 import ScheduledCard from "@/components/apply/ScheduledCard";
+import WebSearchCard from "@/components/apply/WebSearchCard";
 import EmptyState from "@/components/common/EmptyState";
 import PageHeader from "@/components/common/PageHeader";
 import { Button } from "@/components/ui/button";
@@ -44,6 +45,7 @@ function ApplyQueuePage() {
   const [loadError, setLoadError] = useState(false);
   const [resumeId, setResumeId] = useState("");
   const [current, setCurrent] = useState(null); // { job, draft, error } shown in the dialog
+  const [found, setFound] = useState([]); // jobs the latest web search added, shown first
   const preparing = useRef(new Set());
   const linkOpened = useRef(false);
   const { jobs, applications, resumes, drafts, profile, preferences } = data;
@@ -101,9 +103,9 @@ function ApplyQueuePage() {
       .filter((job) => !job.is_demo && !ids.has(job.id) && !roles.has(roleKey(job.company, job.title)))
       .map((job) => ({ job, fit: rankJob(job, profile, preferences) }))
       .filter(({ job, fit }) => !fit.excluded || job.id === search.job)
-      .sort((a, b) => (b.job.id === search.job) - (a.job.id === search.job) || b.fit.score - a.fit.score)
+      .sort((a, b) => (b.job.id === search.job) - (a.job.id === search.job) || found.includes(b.job.id) - found.includes(a.job.id) || b.fit.score - a.fit.score)
       .slice(0, 30);
-  }, [jobs, applications, drafts, profile, preferences, search.job]);
+  }, [jobs, applications, drafts, profile, preferences, search.job, found]);
 
   const candidate = profileText(profile, preferences);
   // The résumé a pack was made from, not whichever one is selected now.
@@ -164,7 +166,7 @@ function ApplyQueuePage() {
     <div>
       <PageHeader
         title="Apply queue"
-        description="Roles you have not applied to yet, best fit first. JobPilot tailors your CV and writes the letter, and sends them when you approve or within the limits you set."
+        description="Roles you have not applied to yet, best fit first. JobPilot looks for jobs on the web, tailors your CV and writes the letter, and sends them when you approve or within the limits you set."
       />
 
       {loading ? (
@@ -175,6 +177,14 @@ function ApplyQueuePage() {
         <EmptyState icon={Send} title="Your queue could not be loaded" description="Check your connection and reload the page." />
       ) : (
         <>
+          <WebSearchCard
+            profile={profile}
+            preferences={preferences}
+            onFound={async (ids) => {
+              setFound(ids);
+              await load();
+            }}
+          />
           <AutoApplyCard />
           {scheduled.length ? (
             <section className="mb-6 space-y-3">
@@ -197,7 +207,7 @@ function ApplyQueuePage() {
             <EmptyState
               icon={Send}
               title="Nothing waiting to apply"
-              description="New roles that match your profile land here. Check for new jobs on Find jobs, follow a company, or add a role yourself."
+              description="New roles that match your profile land here. Search the web above, check Find jobs, follow a company, or add a role yourself."
               action={
                 <Button asChild className="bg-primary text-primary-foreground">
                   <Link to="/jobs">Find jobs</Link>

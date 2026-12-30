@@ -9,13 +9,14 @@ import { AUTO_DEFAULTS, autoCandidates, autoPreparedSince, autoSentSince, dayAgo
 import { draftsChanged, onSettingsChanged, settingsChanged } from "@/lib/auto-apply-events";
 import { items } from "@/lib/db";
 import { prepareDraft } from "@/lib/prepare-draft";
-import { prepareApplication, scheduleAutoApplication, sendAutoApplication } from "@/lib/server-fns";
+import { findWebJobs, prepareApplication, scheduleAutoApplication, sendAutoApplication } from "@/lib/server-fns";
 import { headerOf } from "@/lib/tailored-cv";
 
 const EVERY_MS = 60000;
 const FIRST_MS = 3000;
 // After a failed preparation, wait: retrying at once could use up AI generations.
 const FAILED_KEY = "jobpilot_auto_apply_failed_at";
+const SEARCH_CHECK_KEY = "jobpilot_web_search_checked_at";
 const RETRY_MS = 6 * 60 * 60 * 1000;
 
 const read = async (entity, options) => items(await base44.entities[entity].list(options));
@@ -24,6 +25,7 @@ const read = async (entity, options) => items(await base44.entities[entity].list
 // what is due, or else prepares the next role. The server applies every limit again.
 export default function AutoApplyRunner() {
   const runPrepare = useServerFn(prepareApplication);
+  const runSearch = useServerFn(findWebJobs);
   const runSchedule = useServerFn(scheduleAutoApplication);
   const runSend = useServerFn(sendAutoApplication);
 
@@ -66,7 +68,15 @@ export default function AutoApplyRunner() {
       const profile = profiles[0] || null;
       const preferences = preferenceList[0] || null;
       const [job] = autoCandidates(jobs, { settings, profile, preferences, applications, drafts });
-      if (!job || stopped) return;
+      if (stopped) return;
+      if (!job) {
+        // Nothing suitable in hand, so see whether a web search is due.
+        if (Date.now() - Number(localStorage.getItem(SEARCH_CHECK_KEY) || 0) < RETRY_MS) return;
+        localStorage.setItem(SEARCH_CHECK_KEY, String(Date.now()));
+        const found = await runSearch({ data: { auto: true } });
+        if (found.ids?.length) draftsChanged();
+        return;
+      }
 
       let draft;
       try {
@@ -121,7 +131,7 @@ export default function AutoApplyRunner() {
       clearInterval(timer);
       off();
     };
-  }, [runPrepare, runSchedule, runSend]);
+  }, [runPrepare, runSearch, runSchedule, runSend]);
 
   return null;
 }

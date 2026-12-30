@@ -21,6 +21,9 @@ export default function ApplyQueueCard({ job, fit, disabled, onPrepare }) {
             <span className="rounded-full border border-brand-violet/40 px-1.5 py-0.5 text-brand-violet">Apply by email</span>
           ) : null}
           {job.source ? <span className="rounded-full border border-border px-1.5 py-0.5">{job.source}</span> : null}
+          {job.found_by && job.partial_description ? (
+            <span className="rounded-full border border-chart-5/40 px-1.5 py-0.5 text-chart-5">Not verified</span>
+          ) : null}
           {job.date_posted ? (
             <span className="rounded-full border border-border px-1.5 py-0.5">{formatDate(job.date_posted)}</span>
           ) : null}
@@ -34,6 +37,14 @@ export default function ApplyQueueCard({ job, fit, disabled, onPrepare }) {
           <p className="mt-2 line-clamp-3 text-[11.5px] leading-relaxed text-muted-foreground">{job.description}</p>
         ) : null}
       </div>
+
+      {job.found_by ? (
+        <p className="mt-2 text-[11px] text-muted-foreground">
+          {job.partial_description
+            ? "Found on the web. JobPilot could not check the page, so open it and add the full description."
+            : "Found on the web. Check the employer is genuine, and never pay to apply."}
+        </p>
+      ) : null}
 
       <div className="mt-3 flex flex-wrap gap-2">
         {job.partial_description ? (

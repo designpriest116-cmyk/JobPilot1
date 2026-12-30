@@ -175,7 +175,7 @@ export default function AutoApplyCard() {
               {form.daily_limit} a day. You get {delay} to stop each one. A sent email cannot be taken back.
             </AlertDialogDescription>
             <AlertDialogDescription>
-              It works only while JobPilot is open. Each application it prepares uses one AI generation, even if it then waits for you.
+              Jobs found on the web always wait for your check. It works only while JobPilot is open. Each application it prepares uses one AI generation, even if it then waits for you.
               {toNames(blocked).length ? "" : " You have not blocked any companies: add your current employer first if it should not hear from you."}
             </AlertDialogDescription>
           </AlertDialogHeader>

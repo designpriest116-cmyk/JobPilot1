@@ -3,6 +3,7 @@
 import { findApplyEmail, isEmail } from "./apply-email.js";
 import { isSubmitted } from "./constants.js";
 import { rankJob } from "./job-ranking.js";
+import { WEB_FEATURE } from "./web-search.js";
 import { placeholdersIn, unprintable, unsupportedClaims, unsupportedNumbers } from "./tailored-cv.js";
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -128,6 +129,10 @@ export function draftReasons(draft, { settings, job, sourceText }) {
   }
   (draft.concerns || []).forEach((concern) => reasons.push(String(concern)));
   (draft.requirements || []).filter(asksForMore).forEach((item) => reasons.push(`The employer asks for: ${item}`));
+
+  if (job?.found_by === WEB_FEATURE) {
+    reasons.push("JobPilot found this job on the web, so check the employer is genuine before you send it");
+  }
 
   if (!draft.tailored_resume?.trim() || !draft.cover_letter?.trim() || !draft.email_subject?.trim()) {
     reasons.push("Part of the application is missing");

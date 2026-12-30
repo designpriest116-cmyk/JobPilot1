@@ -9,6 +9,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { PLANS, PLAN_LIMITS, currentMonthKey } from "@/lib/constants";
 import { formatDate } from "@/lib/format";
 import { items } from "@/lib/db";
+import { WEB_FEATURE } from "@/lib/web-search";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authed/subscription")({
@@ -19,7 +20,7 @@ export const Route = createFileRoute("/_authed/subscription")({
 function SubscriptionPage() {
   const [state, setState] = useState({
     subscription: null,
-    usage: { ai: 0, savedJobs: 0, resumes: 0, applications: 0 },
+    usage: { ai: 0, webSearches: 0, savedJobs: 0, resumes: 0, applications: 0 },
     transactions: [],
     loading: true,
   });
@@ -29,18 +30,20 @@ function SubscriptionPage() {
     let active = true;
     Promise.all([
       base44.entities.Subscription.list({ limit: 1 }),
-      base44.entities.AIUsage.count({ month: currentMonthKey() }).catch(() => 0),
+      base44.entities.AIUsage.count({ month: currentMonthKey(), feature: { $ne: WEB_FEATURE } }).catch(() => 0),
+      base44.entities.AIUsage.count({ month: currentMonthKey(), feature: WEB_FEATURE }).catch(() => 0),
       base44.entities.SavedJob.count({}).catch(() => 0),
       base44.entities.Resume.count({}).catch(() => 0),
       base44.entities.Application.count({}).catch(() => 0),
       base44.entities.PaymentTransaction.list({ limit: 20, sort: "-created_date" }).catch(() => []),
     ])
-      .then(([subscriptionResult, ai, savedJobs, resumes, applications, transactions]) => {
+      .then(([subscriptionResult, ai, webSearches, savedJobs, resumes, applications, transactions]) => {
         if (!active) return;
         setState({
           subscription: items(subscriptionResult)[0] || null,
           usage: {
             ai: Number(ai) || 0,
+            webSearches: Number(webSearches) || 0,
             savedJobs: Number(savedJobs) || 0,
             resumes: Number(resumes) || 0,
             applications: Number(applications) || 0,
@@ -93,6 +96,7 @@ function SubscriptionPage() {
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
             {[
               ["AI generations this month", `${state.usage.ai} / ${limits.aiGenerations}`],
+              ["Web job searches this month", `${state.usage.webSearches} / ${limits.webSearches}`],
               ["Saved jobs", `${state.usage.savedJobs} / ${limits.savedJobs}`],
               ["Résumés", `${state.usage.resumes} / ${limits.resumes}`],
               ["Applications tracked", `${state.usage.applications} / ${limits.applications}`],

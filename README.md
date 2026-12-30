@@ -42,6 +42,12 @@ There is no `index.html`: the HTML document is rendered on the server from `src/
 
 `base44/functions/refresh-job-catalog` updates the shared job catalogue. In the Base44 editor, create a workflow with a scheduled trigger (every 6 hours) and one step that runs `refresh-job-catalog`. The function declares no schedule itself, because Base44 replaced function automations with workflows. Without the workflow, sources still refresh when a user opens the app or checks for new jobs.
 
+## Web job search
+
+The apply queue searches the web for the role in the user's profile: weekly on Free, daily on Pro, or when the user asks. It uses Base44's `gemini_3_8_flash`, the only model there that can search the web, and each search costs more integration credits than an ordinary AI request. The limits are `webSearches` and `autoSearchDays` in `src/lib/constants.js`.
+
+The AI only suggests links. The server opens each page: missing or closed jobs are dropped, and jobs it cannot check are marked **Not verified** and need the full description before an application can be prepared. Jobs found this way are never emailed without the user's approval.
+
 ## Browser extension
 
 `extension/` is a Chrome and Edge extension that fills an employer's application form from an application prepared in JobPilot. The user starts it from the application, clicks the extension's icon on the employer's page, checks the form and submits it. It never submits a form, holds no sign-in, and keeps one application in memory for up to 4 hours.

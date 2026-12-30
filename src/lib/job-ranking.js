@@ -1,7 +1,7 @@
 // A free, instant ordering of the apply queue. It only compares words, so it costs no AI
 // generation; the real match score is produced when an application is prepared.
 
-const fold = (value) =>
+export const fold = (value) =>
   String(value || "")
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")

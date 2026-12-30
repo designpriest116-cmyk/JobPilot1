@@ -11,6 +11,8 @@ import { followCompany, syncJobs, unfollowCompany } from "@/lib/job-feed.server"
 import { fetchPage, parseJobPosting } from "@/lib/page-import.server";
 import { deleteUserData } from "@/lib/account.server";
 import { runDigestForUser } from "@/lib/digest.server";
+import { WEB_FEATURE } from "@/lib/web-search";
+import { searchWebJobs } from "@/lib/web-search.server";
 import { loadPilotMetrics } from "@/lib/pilot-metrics.server";
 
 const MAX_TEXT = 16000;
@@ -37,7 +39,7 @@ async function guardLimit(base44) {
   const limit = PLAN_LIMITS[plan].aiGenerations;
   let used = 0;
   try {
-    used = await base44.entities.AIUsage.count({ month: monthKey() });
+    used = await base44.entities.AIUsage.count({ month: monthKey(), feature: { $ne: WEB_FEATURE } });
   } catch {
     used = 0;
   }
@@ -817,6 +819,21 @@ export const unfollowCompanyBoard = createServerFn({ method: "POST" })
   .middleware([requireUser])
   .validator(z.object({ id: z.string().min(1).max(64) }))
   .handler(async ({ data, context }) => unfollowCompany(context.getBase44(), data.id));
+
+// Fills the apply queue from a web search. `auto` runs one only when it is due.
+export const findWebJobs = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(
+    z.object({
+      auto: z.boolean().optional().default(false),
+      role: z.string().trim().max(120).optional().default(""),
+      location: z.string().trim().max(120).optional().default(""),
+    }),
+  )
+  .handler(async ({ data, context }) => {
+    const base44 = context.getBase44();
+    return searchWebJobs(base44, { ...data, plan: await currentPlan(base44), month: monthKey() });
+  });
 
 // Reads the details an employer published for search engines, so the user can check and save them.
 export const importJobFromLink = createServerFn({ method: "POST" })

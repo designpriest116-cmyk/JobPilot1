@@ -28,6 +28,7 @@ const SECTIONS = [
     heading: "AI",
     points: [
       "When you use an AI feature, the details it needs, such as your profile, résumé text and the job description, are sent to the AI provider through Base44, the platform JobPilot runs on.",
+      "When JobPilot searches the web for jobs, it sends the role, place, work style and skills to look for. It does not send your name, contact details or résumé.",
       "AI results can be wrong. Review them before you use them.",
     ],
   },
