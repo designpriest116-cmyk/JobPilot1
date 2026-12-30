@@ -3,19 +3,20 @@ import { ExternalLink, Trash2 } from "lucide-react";
 import StatusBadge from "@/components/common/StatusBadge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { STATUSES, STATUS_META } from "@/lib/constants";
+import { isSubmitted, STATUSES, STATUS_META } from "@/lib/constants";
 import { formatDate } from "@/lib/format";
 
 export default function ApplicationsTable({ applications, onStatusChange, onDelete, onToggleComplete }) {
   return (
     <div className="overflow-x-auto rounded-2xl border border-border bg-card">
-      <table className="w-full min-w-[860px] text-left">
+      <table className="w-full min-w-[940px] text-left">
         <thead>
           <tr className="border-b border-border text-[10px] uppercase tracking-[0.1em] text-muted-foreground">
             <th className="px-3 py-2.5 font-semibold">Done</th>
             <th className="px-4 py-2.5 font-semibold">Company / role</th>
             <th className="px-3 py-2.5 font-semibold">Status</th>
             <th className="px-3 py-2.5 font-semibold">Applied</th>
+            <th className="px-3 py-2.5 font-semibold">Deadline</th>
             <th className="px-3 py-2.5 font-semibold">Follow-up</th>
             <th className="px-3 py-2.5 font-semibold">Location</th>
             <th className="px-4 py-2.5 text-right font-semibold">Actions</th>
@@ -56,7 +57,10 @@ export default function ApplicationsTable({ applications, onStatusChange, onDele
                   </Select>
                 </div>
               </td>
-              <td className="px-3 py-3 text-[11.5px] text-muted-foreground">{formatDate(application.application_date)}</td>
+              <td className="px-3 py-3 text-[11.5px] text-muted-foreground">
+                {isSubmitted(application.status) ? formatDate(application.application_date) : "—"}
+              </td>
+              <td className="px-3 py-3 text-[11.5px] text-muted-foreground">{formatDate(application.application_deadline)}</td>
               <td className="px-3 py-3 text-[11.5px] text-muted-foreground">
                 {application.next_follow_up_date ? formatDate(application.next_follow_up_date) : "—"}
               </td>

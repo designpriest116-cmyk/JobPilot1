@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { RESUME_CATEGORIES } from "@/lib/constants";
 import { extractResumeText } from "@/lib/server-fns";
+import { MAX_UPLOAD_MB, RESUME_ACCEPT, uploadProblem } from "@/lib/uploads";
 import { useServerFn } from "@tanstack/react-start";
 
 export default function ResumeDialog({ open, onOpenChange, onSave, initial }) {
@@ -40,6 +41,12 @@ export default function ResumeDialog({ open, onOpenChange, onSave, initial }) {
   const handleFile = async (event) => {
     const file = event.target.files?.[0];
     if (!file) return;
+    const problem = uploadProblem(file, RESUME_ACCEPT);
+    if (problem) {
+      setError(problem);
+      event.target.value = "";
+      return;
+    }
     setUploading(true);
     setError("");
     try {
@@ -129,10 +136,10 @@ export default function ResumeDialog({ open, onOpenChange, onSave, initial }) {
           </div>
 
           <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-border bg-secondary/40 px-4 py-6 text-center transition hover:border-brand-violet/50">
-            <input type="file" className="hidden" accept=".pdf,.doc,.docx" onChange={handleFile} />
+            <input type="file" className="hidden" accept={RESUME_ACCEPT} onChange={handleFile} />
             {uploading ? <Loader2 className="mb-2 h-4 w-4 animate-spin text-brand-violet" /> : <Upload className="mb-2 h-4 w-4 text-brand-violet" />}
-            <span className="text-[12px] font-semibold">{form.file_name || "Choose a PDF or DOCX file"}</span>
-            <span className="mt-0.5 text-[10.5px] text-muted-foreground">Stored privately</span>
+            <span className="text-[12px] font-semibold">{form.file_name || "Choose a file"}</span>
+            <span className="mt-0.5 text-[10.5px] text-muted-foreground">PDF, DOC or DOCX, up to {MAX_UPLOAD_MB} MB · stored privately</span>
           </label>
 
           <div>

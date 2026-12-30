@@ -1,6 +1,7 @@
 // Decides whether an application may go out without the user reading it first. Every rule
 // errs towards asking: anything unclear is held for the user, with the reason shown.
 import { findApplyEmail, isEmail } from "./apply-email.js";
+import { isSubmitted } from "./constants.js";
 import { rankJob } from "./job-ranking.js";
 import { placeholdersIn, unprintable, unsupportedClaims, unsupportedNumbers } from "./tailored-cv.js";
 
@@ -80,7 +81,7 @@ export function jobReasons(job, { settings, profile, preferences, applications =
 
   const others = drafts.filter((draft) => draft.id !== draftId && SENT.has(draft.status));
   if (
-    applications.some((item) => item.status !== "saved" && sameCompany(item.company, job.company)) ||
+    applications.some((item) => isSubmitted(item.status) && sameCompany(item.company, job.company)) ||
     others.some((draft) => sameCompany(draft.company, job.company))
   ) {
     reasons.push("You have already applied to this company");
@@ -92,7 +93,7 @@ export function jobReasons(job, { settings, profile, preferences, applications =
 
 // The roles worth an AI generation, best first.
 export function autoCandidates(jobs, context) {
-  const handled = [...(context.applications || []).filter((item) => item.status !== "saved"), ...(context.drafts || [])];
+  const handled = [...(context.applications || []).filter((item) => isSubmitted(item.status)), ...(context.drafts || [])];
   const ids = new Set(handled.map((item) => item.job_id).filter(Boolean));
   const role = (company, title) => `${companyKey(company)}|${fold(title)}`;
   const roles = new Set(handled.map((item) => role(item.company, item.job_title)));

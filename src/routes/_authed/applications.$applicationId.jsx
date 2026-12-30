@@ -6,6 +6,7 @@ import { toast } from "sonner";
 
 import EmptyState from "@/components/common/EmptyState";
 import StatusBadge from "@/components/common/StatusBadge";
+import ApplicationChecklist from "@/components/applications/ApplicationChecklist";
 import ApplicationDocuments from "@/components/applications/ApplicationDocuments";
 import ActivityFeed from "@/components/applications/ActivityFeed";
 import ApplicationFormDialog from "@/components/applications/ApplicationFormDialog";
@@ -25,10 +26,10 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { STATUSES, STATUS_META, REMINDER_TYPES } from "@/lib/constants";
+import { isSubmitted, STATUSES, STATUS_META, REMINDER_TYPES } from "@/lib/constants";
 import { formatDate, toDateInput } from "@/lib/format";
 import { items } from "@/lib/db";
-import { logActivity } from "@/lib/applications";
+import { changeApplicationStatus, deleteApplicationRecords, logActivity, logStatusChange } from "@/lib/applications";
 
 export const Route = createFileRoute("/_authed/applications/$applicationId")({
   head: () => ({ meta: [{ title: "Application — JobPilot" }] }),
@@ -82,17 +83,8 @@ function ApplicationDetailPage() {
 
   const changeStatus = async (status) => {
     if (application.status === status) return;
-    await base44.entities.Application.update(application.id, {
-      status,
-      last_activity_date: new Date().toISOString(),
-    });
-    await logActivity(
-      application.id,
-      "status_change",
-      `Status changed from ${STATUS_META[application.status].label} to ${STATUS_META[status].label}.`,
-      { from_status: application.status, to_status: status },
-    );
-    setApplication({ ...application, status });
+    const changes = await changeApplicationStatus(application, status);
+    setApplication({ ...application, ...changes });
     await load();
   };
 
@@ -106,6 +98,7 @@ function ApplicationDetailPage() {
 
   const saveApplication = async (payload) => {
     await base44.entities.Application.update(application.id, payload);
+    if (payload.status !== application.status) await logStatusChange(application, payload.status);
     await logActivity(application.id, "note", "Application details updated.");
     toast.success("Application updated.");
     await load();
@@ -159,7 +152,7 @@ function ApplicationDetailPage() {
   };
 
   const deleteApplication = async () => {
-    await base44.entities.Application.delete(application.id);
+    await deleteApplicationRecords(application.id);
     toast.success("Application deleted.");
     navigate({ to: "/applications", replace: true });
   };
@@ -234,9 +227,10 @@ function ApplicationDetailPage() {
           </div>
         </div>
 
-        <div className="mt-4 grid gap-3 border-t border-border/70 pt-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-4 grid gap-3 border-t border-border/70 pt-4 sm:grid-cols-2 lg:grid-cols-5">
           {[
-            ["Applied", formatDate(application.application_date)],
+            [isSubmitted(application.status) ? "Applied" : "Saved", formatDate(application.application_date)],
+            ["Deadline", application.application_deadline ? formatDate(application.application_deadline) : "Not set"],
             ["Next follow-up", application.next_follow_up_date ? formatDate(application.next_follow_up_date) : "Not set"],
             ["Interview", application.interview_date ? formatDate(application.interview_date) : "Not scheduled"],
             ["Résumé used", application.resume_name || "Not specified"],
@@ -261,6 +255,8 @@ function ApplicationDetailPage() {
 
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="min-w-0 space-y-4 lg:col-span-2">
+          <ApplicationChecklist application={application} />
+
           <section className="rounded-2xl border border-border bg-card p-5">
             <div className="mb-2 flex items-center justify-between">
               <h2 className="text-[13.5px] font-bold">Notes</h2>
@@ -383,7 +379,7 @@ function ApplicationDetailPage() {
           <AlertDialogHeader>
             <AlertDialogTitle>Delete this application?</AlertDialogTitle>
             <AlertDialogDescription>
-              {application.job_title} at {application.company} and its history will be removed. This cannot be undone.
+              {application.job_title} at {application.company} will be removed with its history, checklist, reminders and documents. This cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

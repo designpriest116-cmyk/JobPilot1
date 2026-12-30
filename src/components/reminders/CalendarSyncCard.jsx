@@ -1,3 +1,4 @@
+import { CALENDAR_CONNECTOR_ID } from "@/lib/connectors";
 import { base44 } from "@/api/base44Client";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
@@ -7,7 +8,6 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { getCalendarStatus, syncCalendarReminders } from "@/lib/server-fns";
 
-export const CALENDAR_CONNECTOR_ID = "6b196e6d88732950e110e1de";
 
 export default function CalendarSyncCard() {
   const checkStatus = useServerFn(getCalendarStatus);

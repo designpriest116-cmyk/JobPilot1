@@ -13,6 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useAuth } from "@/lib/AuthContext";
 import { useProfile } from "@/hooks/useProfile";
 import { extractResumeText } from "@/lib/server-fns";
+import { MAX_UPLOAD_MB, RESUME_ACCEPT, uploadProblem } from "@/lib/uploads";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authed/onboarding")({
@@ -81,6 +82,12 @@ function OnboardingPage() {
   const handleFile = async (event) => {
     const file = event.target.files?.[0];
     if (!file) return;
+    const problem = uploadProblem(file, RESUME_ACCEPT);
+    if (problem) {
+      setError(problem);
+      event.target.value = "";
+      return;
+    }
     setUploading(true);
     setError("");
     try {
@@ -96,7 +103,7 @@ function OnboardingPage() {
       setResumeText(result.text || "");
       if (result.error) toast.message(result.error);
     } catch {
-      setError("We could not upload that file. Try a PDF or DOCX under 10MB.");
+      setError("We could not upload that file. Please try again.");
     } finally {
       setUploading(false);
     }
@@ -255,7 +262,7 @@ function OnboardingPage() {
               </p>
 
               <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-border bg-secondary/40 px-4 py-8 text-center transition hover:border-brand-violet/50">
-                <input type="file" accept=".pdf,.doc,.docx" className="hidden" onChange={handleFile} />
+                <input type="file" accept={RESUME_ACCEPT} className="hidden" onChange={handleFile} />
                 {uploading ? (
                   <Loader2 className="mb-2 h-5 w-5 animate-spin text-brand-violet" />
                 ) : (
@@ -265,7 +272,7 @@ function OnboardingPage() {
                   {resumeDraft.file_name || "Choose a résumé file"}
                 </span>
                 <span className="mt-1 text-[11px] text-muted-foreground">
-                  PDF or DOCX · we extract the text so you can review it
+                  PDF, DOC or DOCX, up to {MAX_UPLOAD_MB} MB · we extract the text so you can review it
                 </span>
               </label>
 

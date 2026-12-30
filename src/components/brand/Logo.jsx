@@ -23,7 +23,7 @@ export default function Logo({ className, markClassName, showWord = true, subtit
             <path d={WORD_GREEN} className={GREEN} />
           </svg>
           {subtitle ? (
-            <span className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+            <span className="mt-0.5 whitespace-nowrap text-[8.5px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
               Career Command Center
             </span>
           ) : null}

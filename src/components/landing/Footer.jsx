@@ -34,6 +34,8 @@ export default function Footer() {
             <div>
               <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">Trust</p>
               <div className="mt-3 flex flex-col gap-2 text-[12.5px] text-foreground/80">
+                <Link to="/privacy" className="hover:text-foreground">Privacy policy</Link>
+                <Link to="/terms" className="hover:text-foreground">Terms of use</Link>
                 <span>Private by default</span>
                 <span>No fabricated listings</span>
                 <span>No guaranteed outcomes</span>

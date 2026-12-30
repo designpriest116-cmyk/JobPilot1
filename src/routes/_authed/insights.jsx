@@ -7,7 +7,7 @@ import { BarChart3, Loader2, TriangleAlert } from "lucide-react";
 
 import PageHeader from "@/components/common/PageHeader";
 import EmptyState from "@/components/common/EmptyState";
-import { STATUSES, STATUS_META } from "@/lib/constants";
+import { isSubmitted, STATUSES, STATUS_META } from "@/lib/constants";
 import { items } from "@/lib/db";
 
 export const Route = createFileRoute("/_authed/insights")({
@@ -46,7 +46,7 @@ function InsightsPage() {
     const weekAgo = now - 7 * 24 * 60 * 60 * 1000;
     const monthAgo = now - 30 * 24 * 60 * 60 * 1000;
 
-    const submitted = applications.filter((application) => application.status !== "saved");
+    const submitted = applications.filter((application) => isSubmitted(application.status));
     const responded = submitted.filter((application) => RESPONDED.includes(application.status));
     const interviews = submitted.filter((application) => ["interview", "offer"].includes(application.status));
     const offers = applications.filter((application) => application.status === "offer");

@@ -1,5 +1,6 @@
 import { base44 } from "@/api/base44Client";
 import { salaryText } from "@/lib/application-text";
+import { isSubmitted, STATUS_META } from "@/lib/constants";
 import { items } from "@/lib/db";
 
 export { jobPayload, profileText, salaryText } from "@/lib/application-text";
@@ -19,6 +20,7 @@ export async function addJobToApplications(job) {
     job_id: job.id || "",
     application_date: new Date().toISOString(),
     status: "saved",
+    application_deadline: job.application_deadline || null,
     salary: salaryText(job),
     location: job.location || "",
     industry: job.industry || "",
@@ -41,4 +43,35 @@ export async function logActivity(applicationId, type, description, extra = {}) 
     description,
     ...extra,
   });
+}
+
+// Moves an application to another stage and keeps the change in its history. Returns the
+// fields that changed.
+export async function changeApplicationStatus(application, status) {
+  const now = new Date().toISOString();
+  const changes = {
+    status,
+    last_activity_date: now,
+    // Until now the date was only when the role was saved.
+    ...(status === "applied" && !isSubmitted(application.status) ? { application_date: now } : {}),
+  };
+  await base44.entities.Application.update(application.id, changes);
+  await logStatusChange(application, status);
+  return changes;
+}
+
+export const logStatusChange = (application, status) =>
+  logActivity(
+    application.id,
+    "status_change",
+    `Status changed from ${STATUS_META[application.status]?.label || "no status"} to ${STATUS_META[status].label}.`,
+    { from_status: application.status, to_status: status },
+  );
+
+// Removes an application with everything that belongs only to it.
+export async function deleteApplicationRecords(id) {
+  for (const entity of ["ChecklistItem", "Reminder", "ApplicationDocument", "ApplicationActivity"]) {
+    await base44.entities[entity].deleteMany({ application_id: id });
+  }
+  await base44.entities.Application.delete(id);
 }

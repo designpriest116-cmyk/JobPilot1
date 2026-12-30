@@ -200,6 +200,12 @@ export function RegisterPage() {
           Create account
         </SubmitButton>
       </form>
+      <p className="mt-4 text-center text-xs text-muted-foreground">
+        By creating an account you agree to the{" "}
+        <a href="/terms" target="_blank" rel="noreferrer" className="font-medium text-primary hover:underline">Terms of use</a>
+        {" "}and{" "}
+        <a href="/privacy" target="_blank" rel="noreferrer" className="font-medium text-primary hover:underline">Privacy policy</a>.
+      </p>
       <p className="mt-6 text-center text-sm text-muted-foreground">
         Already have an account?{" "}
         <AuthLink to="/login" returnTo={returnTo}>

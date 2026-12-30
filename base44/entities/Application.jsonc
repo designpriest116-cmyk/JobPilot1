@@ -28,6 +28,7 @@
       "type": "string",
       "enum": [
         "saved",
+        "preparing",
         "applied",
         "assessment",
         "interview",
@@ -81,6 +82,9 @@
       "type": "string"
     },
     "next_follow_up_date": {
+      "type": "date"
+    },
+    "application_deadline": {
       "type": "date"
     },
     "interview_date": {

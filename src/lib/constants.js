@@ -1,7 +1,8 @@
-export const STATUSES = ["saved", "applied", "assessment", "interview", "offer", "rejected", "withdrawn"];
+export const STATUSES = ["saved", "preparing", "applied", "assessment", "interview", "offer", "rejected", "withdrawn"];
 
 export const STATUS_META = {
   saved: { label: "Saved", className: "border-border bg-muted text-muted-foreground" },
+  preparing: { label: "Preparing", className: "border-chart-5/30 bg-chart-5/12 text-chart-5" },
   applied: { label: "Applied", className: "border-brand-violet/30 bg-brand-violet/12 text-brand-violet" },
   assessment: { label: "Assessment", className: "border-chart-4/30 bg-chart-4/12 text-chart-4" },
   interview: { label: "Interview", className: "border-chart-5/30 bg-chart-5/12 text-chart-5" },
@@ -11,6 +12,10 @@ export const STATUS_META = {
 };
 
 export const ACTIVE_STATUSES = ["applied", "assessment", "interview"];
+
+// Roles the user is still deciding on or getting ready for.
+export const NOT_SUBMITTED = ["saved", "preparing"];
+export const isSubmitted = (status) => !NOT_SUBMITTED.includes(status);
 
 export const MATCH_BANDS = [
   { min: 85, label: "Excellent Match", className: "bg-brand-lime/15 text-brand-lime border-brand-lime/40" },

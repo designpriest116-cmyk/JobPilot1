@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { Loader2, Send, Sparkles } from "lucide-react";
+import AiNotice from "@/components/ai/AiNotice";
 import PageHeader from "@/components/common/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -137,6 +138,7 @@ function AssistantPage() {
                   </div>
                 </div>
               ) : null}
+              {messages.length ? <AiNotice feature="career_assistant" /> : null}
               <div ref={bottomRef} />
             </div>
 

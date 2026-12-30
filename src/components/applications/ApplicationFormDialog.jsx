@@ -24,6 +24,7 @@ const EMPTY = {
   recruiter_email: "",
   resume_id: "",
   notes: "",
+  application_deadline: "",
   next_follow_up_date: "",
   interview_date: "",
 };
@@ -39,6 +40,7 @@ export default function ApplicationFormDialog({ open, onOpenChange, onSave, init
       ...EMPTY,
       ...(initial || {}),
       application_date: toDateInput(initial?.application_date) || "",
+      application_deadline: toDateInput(initial?.application_deadline),
       next_follow_up_date: toDateInput(initial?.next_follow_up_date),
       interview_date: toDateInput(initial?.interview_date),
       resume_id: initial?.resume_id || "",
@@ -60,6 +62,7 @@ export default function ApplicationFormDialog({ open, onOpenChange, onSave, init
       await onSave({
         ...form,
         application_date: form.application_date || new Date().toISOString(),
+        application_deadline: form.application_deadline || null,
         next_follow_up_date: form.next_follow_up_date || null,
         interview_date: form.interview_date || null,
         resume_id: form.resume_id || "",
@@ -105,7 +108,7 @@ export default function ApplicationFormDialog({ open, onOpenChange, onSave, init
               </Select>
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="applied">Application date</Label>
+              <Label htmlFor="applied">Date saved or applied</Label>
               <Input id="applied" type="date" value={form.application_date} onChange={(e) => update("application_date", e.target.value)} />
             </div>
             <div className="space-y-1.5">
@@ -152,6 +155,10 @@ export default function ApplicationFormDialog({ open, onOpenChange, onSave, init
             <div className="space-y-1.5">
               <Label htmlFor="recruiter-email">Recruiter email</Label>
               <Input id="recruiter-email" type="email" value={form.recruiter_email} onChange={(e) => update("recruiter_email", e.target.value)} placeholder="recruiter@company.com" />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="deadline">Application deadline</Label>
+              <Input id="deadline" type="date" value={form.application_deadline} onChange={(e) => update("application_deadline", e.target.value)} />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="follow-up">Next follow-up</Label>

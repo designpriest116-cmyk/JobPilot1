@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth-middleware";
+import { CALENDAR_CONNECTOR_ID, GMAIL_CONNECTOR_ID } from "@/lib/connectors";
 import { PLAN_LIMITS } from "@/lib/constants";
 import { findApplyEmail, isEmail } from "@/lib/apply-email";
 import { recordApplication } from "@/lib/apply.server";
@@ -8,9 +9,9 @@ import { checkBeforeSending, saveSettings, scheduleDraft, stillAllowed } from "@
 import { getMessage, getProfile, listMessageIds, normalizeMessage, sendMessage } from "@/lib/gmail.server";
 import { followCompany, syncJobs, unfollowCompany } from "@/lib/job-feed.server";
 import { fetchPage, parseJobPosting } from "@/lib/page-import.server";
+import { deleteUserData } from "@/lib/account.server";
 import { runDigestForUser } from "@/lib/digest.server";
-
-const GMAIL_CONNECTOR_ID = "6b168ffc62c788d36f754e9a";
+import { loadPilotMetrics } from "@/lib/pilot-metrics.server";
 
 const MAX_TEXT = 16000;
 
@@ -656,7 +657,6 @@ export const extractResumeText = createServerFn({ method: "POST" })
 // signed-in user's own calendar. Nothing is ever written to a shared calendar.
 // ---------------------------------------------------------------------------
 
-const CALENDAR_CONNECTOR_ID = "6b196e6d88732950e110e1de";
 const CALENDAR_EVENTS_URL = "https://www.googleapis.com/calendar/v3/calendars/primary/events";
 
 // A 404 means this user has not connected (or has revoked) their calendar: a normal state.
@@ -974,9 +974,9 @@ export const prepareApplication = createServerFn({ method: "POST" })
 TASK: Prepare this application pack.
 - match_score: 0 to 100 for how well the candidate fits (100 = excellent). match_reason: 1-2 plain sentences. concerns: eligibility, location, visa, seniority or salary problems, or an empty list.
 - tailored_cv: the candidate's complete CV, rewritten for this role.
-  - Keep every job and qualification from the résumé. Reorder bullets and skills so the most relevant come first.
-  - Rephrase using the job's language only where the résumé already shows that experience.
-  - Copy job titles, employers, institutions, dates and every number exactly as the résumé writes them. List only skills the résumé or profile names.
+  - Keep every job and qualification from the résumé, and add any that only the profile lists. Reorder bullets and skills so the most relevant come first.
+  - Rephrase using the job's language only where the résumé or profile already shows that experience.
+  - Copy job titles, employers, institutions, dates and every number exactly as the candidate wrote them. List only skills the résumé or profile names.
   - other_sections: anything else the résumé has, such as projects, certifications or languages.
   - Do not include the name or contact details; they are added separately.
 - cover_letter: a tailored cover letter, 250-350 words, 3-5 short paragraphs, signed off as ${data.candidateName || "the candidate's name"}. Never leave placeholders in square brackets.
@@ -1241,6 +1241,21 @@ export const runMyReminderDigest = createServerFn({ method: "POST" })
       full_name: context.user.full_name,
     }),
   );
+
+// Removes the signed-in user's own records and asks an administrator to finish the rest.
+export const deleteMyAccount = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(z.object({ confirm: z.literal("DELETE") }))
+  .handler(async ({ context }) => deleteUserData(context.getBase44(), context.user));
+
+export const getPilotMetrics = createServerFn({ method: "GET" })
+  .middleware([requireUser])
+  .handler(async ({ context }) => {
+    if (context.user.role !== "admin") {
+      throw Object.assign(new Error("Administrator access required"), { status: 403 });
+    }
+    return loadPilotMetrics(context.getBase44().asServiceRole);
+  });
 
 export const getAdminStats = createServerFn({ method: "GET" })
   .middleware([requireUser])

@@ -1,15 +1,18 @@
 import { base44 } from "@/api/base44Client";
 import { useEffect, useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { Check, Loader2, LogOut, Moon, ShieldCheck, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 import { toast } from "sonner";
 
 import PageHeader from "@/components/common/PageHeader";
 import { CareerFields, PersonalFields, PreferenceFields } from "@/components/profile/ProfileFields";
+import DeleteAccount from "@/components/profile/DeleteAccount";
+import HistoryFields from "@/components/profile/HistoryFields";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/AuthContext";
 import { useProfile } from "@/hooks/useProfile";
+import { cleanHistory } from "@/lib/history";
 
 export const Route = createFileRoute("/_authed/settings")({
   head: () => ({ meta: [{ title: "Settings — JobPilot" }] }),
@@ -18,6 +21,7 @@ export const Route = createFileRoute("/_authed/settings")({
 
 const TABS = [
   { value: "profile", label: "Profile" },
+  { value: "experience", label: "Work & education" },
   { value: "preferences", label: "Job preferences" },
   { value: "appearance", label: "Appearance" },
   { value: "account", label: "Account" },
@@ -39,6 +43,8 @@ function SettingsPage() {
       ...(preferences || {}),
       preferred_locations: profile?.preferred_locations || [],
       skills: profile?.skills || [],
+      work_history: profile?.work_history || [],
+      education: profile?.education || [],
       preferred_companies: preferences?.preferred_companies || [],
       keywords: preferences?.keywords || [],
       excluded_keywords: preferences?.excluded_keywords || [],
@@ -66,6 +72,8 @@ function SettingsPage() {
         work_arrangement: form.work_arrangement || null,
         preferred_locations: form.preferred_locations || [],
         skills: form.skills || [],
+        work_history: cleanHistory(form.work_history, "employer"),
+        education: cleanHistory(form.education, "institution"),
         onboarding_completed: true,
       };
       if (profile?.id) await base44.entities.UserProfile.update(profile.id, payload);
@@ -140,6 +148,20 @@ function SettingsPage() {
             </section>
           ) : null}
 
+          {tab === "experience" ? (
+            <section className="rounded-2xl border border-border bg-card p-5">
+              <h2 className="text-[14px] font-bold">Work history and education</h2>
+              <p className="mb-4 mt-1 text-[11.5px] text-muted-foreground">
+                The AI uses these with your résumé, as facts. Write them as you would on your CV.
+              </p>
+              <HistoryFields values={form} onChange={update} />
+              <Button onClick={saveProfile} disabled={saving} className="mt-5 gap-1.5 bg-primary text-primary-foreground">
+                {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
+                Save work and education
+              </Button>
+            </section>
+          ) : null}
+
           {tab === "preferences" ? (
             <section className="rounded-2xl border border-border bg-card p-5">
               <h2 className="mb-4 text-[14px] font-bold">Job search preferences</h2>
@@ -207,14 +229,21 @@ function SettingsPage() {
                   <ShieldCheck className="h-4 w-4 text-brand-violet" /> Your privacy
                 </h2>
                 <p className="text-[11.5px] leading-relaxed text-muted-foreground">
-                  Your profile, résumés, applications, emails and documents are visible only to you. Administrators see
-                  platform-level counts, never your résumés, inbox or application details. Files are stored privately
-                  and opened through short-lived signed links.
+                  Other JobPilot users cannot see your profile, résumés, applications, emails or documents. The admin
+                  page shows account details and totals, not their contents. Files are stored privately and opened
+                  through short-lived signed links.
+                </p>
+                <p className="mt-2 text-[11.5px]">
+                  <Link to="/privacy" className="font-semibold text-brand-violet">Privacy policy</Link>
+                  {" · "}
+                  <Link to="/terms" className="font-semibold text-brand-violet">Terms of use</Link>
                 </p>
                 <p className="mt-2 text-[11px] text-muted-foreground">
                   For account or billing help, contact JobPilot support through the platform where you signed up.
                 </p>
               </section>
+
+              <DeleteAccount />
             </>
           ) : null}
         </div>

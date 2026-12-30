@@ -5,6 +5,8 @@ import { useServerFn } from "@tanstack/react-start";
 import { Loader2, Search, ShieldCheck, ShieldOff, TriangleAlert } from "lucide-react";
 import { toast } from "sonner";
 
+import DeletionRequests from "@/components/admin/DeletionRequests";
+import PilotMetrics from "@/components/admin/PilotMetrics";
 import PageHeader from "@/components/common/PageHeader";
 import EmptyState from "@/components/common/EmptyState";
 import { Button } from "@/components/ui/button";
@@ -152,6 +154,9 @@ function AdminPage() {
           </div>
         ))}
       </div>
+
+      <PilotMetrics />
+      <DeletionRequests />
 
       <div className="grid gap-4 lg:grid-cols-3">
         <section className="min-w-0 rounded-2xl border border-border bg-card p-5 lg:col-span-2">

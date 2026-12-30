@@ -22,6 +22,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { cvPdf, letterPdf, savePdf } from "@/lib/application-pdf";
 import { isEmail } from "@/lib/apply-email";
+import AiNotice from "@/components/ai/AiNotice";
 import { matchBand } from "@/lib/constants";
 import { extensionPack, hasExtension, sendToExtension } from "@/lib/extension";
 import { markApplicationSubmitted, sendApplication } from "@/lib/server-fns";
@@ -224,6 +225,8 @@ export default function ApplicationReview({ draft, profile, sourceText, onEdit, 
         <Notice title="Not sent automatically — check these" items={draft.hold_reasons} />
       ) : null}
       {draft.concerns?.length ? <Notice title="Check before applying" items={draft.concerns} /> : null}
+
+      <AiNotice key={draft.id} feature="application_pack" />
 
       <Tabs defaultValue="cv">
         <TabsList>

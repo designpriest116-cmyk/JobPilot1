@@ -5,6 +5,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { Check, Loader2, Save, Sparkles, X } from "lucide-react";
 import { toast } from "sonner";
 
+import AiNotice from "@/components/ai/AiNotice";
 import PageHeader from "@/components/common/PageHeader";
 import JobResumePicker from "@/components/studio/JobResumePicker";
 import CopyButton from "@/components/common/CopyButton";
@@ -126,6 +127,7 @@ function TailorPage() {
 
           {result ? (
             <>
+              <AiNotice key={String(running)} feature="resume_tailoring" />
               <section className="rounded-2xl border border-border bg-card p-5">
                 <h2 className="mb-2 text-[13.5px] font-bold">Relevance notes</h2>
                 <p className="text-[12.5px] leading-relaxed text-foreground/90">{result.relevance_notes}</p>

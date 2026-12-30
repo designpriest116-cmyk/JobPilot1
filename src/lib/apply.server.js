@@ -1,6 +1,8 @@
 // Records an application that has just gone out: the tracker entry, its history, the letter
 // and a follow-up reminder. `base44` must be the signed-in user's client.
 
+import { NOT_SUBMITTED } from "@/lib/constants";
+
 const asList = (result) => (Array.isArray(result) ? result : result?.items || []);
 const FOLLOW_UP_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -33,10 +35,10 @@ export async function recordApplication(base44, draft, { letter, recruiterEmail,
     ...(recruiterEmail ? { recruiter_email: recruiterEmail } : {}),
   };
 
-  // A role the user had only saved moves to "applied" instead of appearing twice.
+  // A role the user had only saved or was preparing moves to "applied" instead of appearing twice.
   const tracked = asList(
     await base44.entities.Application.filter(
-      { company: draft.company, job_title: draft.job_title, status: "saved" },
+      { company: draft.company, job_title: draft.job_title, status: { $in: NOT_SUBMITTED } },
       { limit: 1 },
     ),
   )[0];
@@ -56,6 +58,7 @@ export async function recordApplication(base44, draft, { letter, recruiterEmail,
       job_id: draft.job_id || "",
       location: draft.location || "",
       industry: job?.industry || "",
+      application_deadline: job?.application_deadline || null,
       ...fields,
     });
   }
@@ -66,7 +69,7 @@ export async function recordApplication(base44, draft, { letter, recruiterEmail,
       application_id: application.id,
       type: tracked ? "status_change" : "created",
       description: `Applied for ${label}. ${how}`,
-      ...(tracked ? { from_status: "saved", to_status: "applied" } : {}),
+      ...(tracked ? { from_status: tracked.status, to_status: "applied" } : {}),
     }),
     base44.entities.Reminder.create({
       title: `Follow up with ${draft.company}`,

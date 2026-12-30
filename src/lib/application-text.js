@@ -8,6 +8,21 @@ export function salaryText(job) {
   return `${currency}${format(job.salary_min || job.salary_max)}`;
 }
 
+const MAX_PROFILE = 8000; // the most the AI functions accept
+
+const historyText = (heading, entries, place) =>
+  (entries || [])
+    .filter((entry) => entry?.title || entry?.[place])
+    .map((entry, index) =>
+      [
+        index === 0 ? `\n${heading}:` : "",
+        `- ${[entry.title, entry[place], entry.dates].filter(Boolean).join(" | ")}`,
+        entry.details ? `  ${entry.details}` : "",
+      ]
+        .filter(Boolean)
+        .join("\n"),
+    );
+
 export function profileText(profile, preferences) {
   if (!profile) return "";
   const lines = [
@@ -25,8 +40,10 @@ export function profileText(profile, preferences) {
     preferences?.min_salary && `Minimum salary: ${preferences.salary_currency || ""} ${preferences.min_salary}`,
     preferences?.visa_sponsorship && `Visa sponsorship: ${preferences.visa_sponsorship}`,
     preferences?.keywords?.length && `Keywords: ${preferences.keywords.join(", ")}`,
+    ...historyText("Work history", profile.work_history, "employer"),
+    ...historyText("Education", profile.education, "institution"),
   ];
-  return lines.filter(Boolean).join("\n");
+  return lines.filter(Boolean).join("\n").slice(0, MAX_PROFILE);
 }
 
 export function jobPayload(job) {

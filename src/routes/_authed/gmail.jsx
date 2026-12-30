@@ -14,6 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { EMAIL_CATEGORIES, emailCategoryLabel } from "@/lib/constants";
 import { classifyEmail, syncGmail } from "@/lib/server-fns";
 import { formatDate } from "@/lib/format";
+import { GMAIL_CONNECTOR_ID } from "@/lib/connectors";
 import { items } from "@/lib/db";
 import { logActivity } from "@/lib/applications";
 import { cn } from "@/lib/utils";
@@ -23,7 +24,6 @@ export const Route = createFileRoute("/_authed/gmail")({
   component: GmailPage,
 });
 
-const CONNECTOR_ID = "6b168ffc62c788d36f754e9a";
 const ALL = "all";
 
 function GmailPage() {
@@ -88,7 +88,7 @@ function GmailPage() {
     setConnecting(true);
     setSyncError("");
     try {
-      const url = await base44.connectors.connectAppUser(CONNECTOR_ID);
+      const url = await base44.connectors.connectAppUser(GMAIL_CONNECTOR_ID);
       const popup = window.open(url, "_blank");
       if (!popup) {
         window.location.href = url;
@@ -109,7 +109,7 @@ function GmailPage() {
 
   const disconnect = async () => {
     try {
-      await base44.connectors.disconnectAppUser(CONNECTOR_ID);
+      await base44.connectors.disconnectAppUser(GMAIL_CONNECTOR_ID);
     } catch {
       toast.error("Google could not be reached. Your connection is unchanged.");
       return;

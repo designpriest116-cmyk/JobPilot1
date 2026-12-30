@@ -51,3 +51,9 @@ npm run build:extension -- https://your-app-address
 ```
 
 To try it, open `chrome://extensions`, turn on Developer mode, choose **Load unpacked** and select `extension/dist`, then reload JobPilot. To offer it to users, zip the contents of `extension/dist` and publish it from a Chrome Web Store developer account. Rebuild it if the app's address changes.
+
+## Before a public launch
+
+- **Privacy policy and terms:** `/privacy` and `/terms` are drafts and say so on the page. Have them reviewed for the countries you serve, then fill in `src/lib/legal.js`.
+- **Account deletion:** a user deletes their account in Settings → Account. Their records are removed at once and a request appears on the Admin page. An administrator finishes it in Base44: remove the user, their uploaded files, and their records under **Recently deleted**. AI usage counts and payment records are kept until then.
+- **Pilot results:** the Admin page shows activation, weekly use, workflow completion, retention, AI ratings and AI use. They are worked out from records the app already keeps, with no tracking service. A deleted user's activity is no longer counted.

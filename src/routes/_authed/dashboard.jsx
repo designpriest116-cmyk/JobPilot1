@@ -17,6 +17,7 @@ import QuickActions from "@/components/dashboard/QuickActions";
 import { useAuth } from "@/lib/AuthContext";
 import { useProfile } from "@/hooks/useProfile";
 import { items } from "@/lib/db";
+import { upcomingActions } from "@/lib/upcoming";
 import { greeting } from "@/lib/format";
 
 export const Route = createFileRoute("/_authed/dashboard")({
@@ -36,7 +37,7 @@ const startOfWeek = () => {
 function DashboardPage() {
   const { user } = useAuth();
   const { profile } = useProfile();
-  const [data, setData] = useState({ applications: [], reminders: [], jobs: [], savedJobs: [] });
+  const [data, setData] = useState({ applications: [], reminders: [], jobs: [], savedJobs: [], checklist: [] });
   const [loading, setLoading] = useState(true);
   const runDigest = useServerFn(dailyJobDigest);
   const runReminderDigest = useServerFn(runMyReminderDigest);
@@ -78,14 +79,16 @@ function DashboardPage() {
       base44.entities.Reminder.filter({ completed: false }, { limit: 50 }),
       base44.entities.Job.list({ limit: 60, sort: "-created_date" }),
       base44.entities.SavedJob.list({ limit: 200 }),
+      base44.entities.ChecklistItem.filter({ done: false }, { limit: 200 }).catch(() => []),
     ])
-      .then(([applications, reminders, jobs, savedJobs]) => {
+      .then(([applications, reminders, jobs, savedJobs, checklist]) => {
         if (!active) return;
         setData({
           applications: items(applications),
           reminders: items(reminders).sort((a, b) => new Date(a.due_date) - new Date(b.due_date)),
           jobs: items(jobs),
           savedJobs: items(savedJobs),
+          checklist: items(checklist),
         });
       })
       .finally(() => {
@@ -190,7 +193,7 @@ function DashboardPage() {
             </div>
 
             <div className="min-w-0 space-y-4">
-              <UpcomingFollowUps reminders={data.reminders.slice(0, 4)} />
+              <UpcomingFollowUps actions={upcomingActions(data).slice(0, 5)} />
               <RecommendedJobs jobs={recommended} />
               <QuickActions />
             </div>

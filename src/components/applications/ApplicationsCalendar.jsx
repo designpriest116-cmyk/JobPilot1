@@ -9,6 +9,8 @@ import {
   startOfWeek,
 } from "date-fns";
 import { Link } from "@tanstack/react-router";
+import { isSubmitted } from "@/lib/constants";
+import { toDateInput } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 export default function ApplicationsCalendar({ applications }) {
@@ -24,7 +26,11 @@ export default function ApplicationsCalendar({ applications }) {
     const key = format(day, "yyyy-MM-dd");
     const events = [];
     applications.forEach((application) => {
-      if (application.application_date && format(new Date(application.application_date), "yyyy-MM-dd") === key) {
+      const deadline = isSubmitted(application.status) ? "" : toDateInput(application.application_deadline);
+      if (deadline === key) {
+        events.push({ id: `${application.id}-deadline`, label: `Deadline · ${application.company}`, application });
+      }
+      if (isSubmitted(application.status) && application.application_date && format(new Date(application.application_date), "yyyy-MM-dd") === key) {
         events.push({ id: `${application.id}-applied`, label: `Applied · ${application.company}`, application });
       }
       if (application.interview_date && format(new Date(application.interview_date), "yyyy-MM-dd") === key) {

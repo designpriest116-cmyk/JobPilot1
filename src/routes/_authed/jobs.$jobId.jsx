@@ -7,6 +7,7 @@ import { toast } from "sonner";
 
 import EmptyState from "@/components/common/EmptyState";
 import FullDescriptionForm from "@/components/jobs/FullDescriptionForm";
+import AiNotice from "@/components/ai/AiNotice";
 import MatchResult from "@/components/ai/MatchResult";
 import { Button } from "@/components/ui/button";
 import { useProfile } from "@/hooks/useProfile";
@@ -259,7 +260,10 @@ function JobDetailPage() {
             ) : null}
 
             {match ? (
-              <MatchResult result={match} />
+              <div className="space-y-3">
+                <MatchResult result={match} />
+                <AiNotice feature="job_match" />
+              </div>
             ) : (
               <p className="rounded-lg border border-dashed border-border px-3 py-6 text-center text-[12px] text-muted-foreground">
                 Run the analysis to see your match score, missing skills and eligibility concerns.

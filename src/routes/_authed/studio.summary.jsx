@@ -5,6 +5,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { Loader2, Save, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 
+import AiNotice from "@/components/ai/AiNotice";
 import PageHeader from "@/components/common/PageHeader";
 import CopyButton from "@/components/common/CopyButton";
 import { Button } from "@/components/ui/button";
@@ -110,6 +111,7 @@ function SummaryPage() {
 
           {result ? (
             <div className="space-y-3">
+              <AiNotice key={String(running)} feature="summary" />
               {OUTPUTS.map(([key, label]) => (
                 <section key={key} className="rounded-2xl border border-border bg-card p-4">
                   <div className="mb-1.5 flex items-center justify-between gap-2">

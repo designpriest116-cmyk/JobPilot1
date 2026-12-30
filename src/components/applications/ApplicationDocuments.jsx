@@ -4,6 +4,7 @@ import { Download, FileText, Loader2, Trash2, Upload } from "lucide-react";
 import { toast } from "sonner";
 
 import { logActivity } from "@/lib/applications";
+import { DOCUMENT_ACCEPT, MAX_UPLOAD_MB, uploadProblem } from "@/lib/uploads";
 
 export default function ApplicationDocuments({ applicationId, documents, onChange }) {
   const [uploading, setUploading] = useState(false);
@@ -11,6 +12,12 @@ export default function ApplicationDocuments({ applicationId, documents, onChang
   const upload = async (event) => {
     const file = event.target.files?.[0];
     if (!file) return;
+    const problem = uploadProblem(file, DOCUMENT_ACCEPT);
+    if (problem) {
+      toast.error(problem);
+      event.target.value = "";
+      return;
+    }
     setUploading(true);
     try {
       const { file_uri } = await base44.integrations.Core.UploadPrivateFile({ file });
@@ -52,13 +59,13 @@ export default function ApplicationDocuments({ applicationId, documents, onChang
       <div className="mb-3 flex items-center justify-between">
         <h2 className="text-[13.5px] font-bold">Documents</h2>
         <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-border px-2.5 py-1.5 text-[11px] font-semibold hover:bg-secondary">
-          <input type="file" className="hidden" onChange={upload} accept=".pdf,.doc,.docx,.png,.jpg" />
+          <input type="file" className="hidden" onChange={upload} accept={DOCUMENT_ACCEPT} />
           {uploading ? <Loader2 className="h-3 w-3 animate-spin" /> : <Upload className="h-3 w-3" />}
           Upload
         </label>
       </div>
 
-      <p className="mb-3 text-[10.5px] text-muted-foreground">Files are stored privately and only you can open them.</p>
+      <p className="mb-3 text-[10.5px] text-muted-foreground">PDF, Word or image files, up to {MAX_UPLOAD_MB} MB. Stored privately.</p>
 
       {documents.length === 0 ? (
         <p className="rounded-lg border border-dashed border-border px-3 py-5 text-center text-[11.5px] text-muted-foreground">

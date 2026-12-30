@@ -15,6 +15,7 @@ import PageHeader from "@/components/common/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { profileText } from "@/lib/application-text";
+import { isSubmitted } from "@/lib/constants";
 import { onDraftsChanged } from "@/lib/auto-apply-events";
 import { items } from "@/lib/db";
 import { rankJob } from "@/lib/job-ranking";
@@ -91,7 +92,7 @@ function ApplyQueuePage() {
   const queue = useMemo(() => {
     // A role that is only saved still needs applying to; one with a pack is already in hand.
     const handled = [
-      ...applications.filter((application) => application.status !== "saved"),
+      ...applications.filter((application) => isSubmitted(application.status)),
       ...drafts,
     ];
     const ids = new Set(handled.map((item) => item.job_id).filter(Boolean));

@@ -5,6 +5,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { Download, Loader2, Save, Sparkles, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
+import AiNotice from "@/components/ai/AiNotice";
 import PageHeader from "@/components/common/PageHeader";
 import JobResumePicker from "@/components/studio/JobResumePicker";
 import CopyButton from "@/components/common/CopyButton";
@@ -206,6 +207,7 @@ function CoverLetterPage() {
                   placeholder="Letter title"
                 />
                 <Textarea rows={16} value={letter} onChange={(event) => setLetter(event.target.value)} className="text-[12.5px] leading-relaxed" />
+                <AiNotice key={String(generating)} feature="cover_letter" />
                 <Button onClick={save} disabled={saving} variant="outline" className="mt-3 w-full gap-1.5">
                   {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
                   Save this version

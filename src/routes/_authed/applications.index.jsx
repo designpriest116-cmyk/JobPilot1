@@ -18,7 +18,8 @@ import { STATUSES, STATUS_META } from "@/lib/constants";
 import { exportCsv } from "@/lib/csv";
 import { formatDate } from "@/lib/format";
 import { items } from "@/lib/db";
-import { logActivity } from "@/lib/applications";
+import { DATE_FIELDS, withinDates } from "@/lib/application-filter";
+import { changeApplicationStatus, deleteApplicationRecords, logActivity } from "@/lib/applications";
 
 export const Route = createFileRoute("/_authed/applications/")({
   head: () => ({ meta: [{ title: "My applications — JobPilot" }] }),
@@ -36,6 +37,7 @@ function ApplicationsPage() {
   const [view, setView] = useState("table");
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState(ALL);
+  const [dates, setDates] = useState({ field: ALL, from: "", to: "" });
   const [sort, setSort] = useState("newest");
   const [formOpen, setFormOpen] = useState(false);
   const [pendingDelete, setPendingDelete] = useState(null);
@@ -71,11 +73,12 @@ function ApplicationsPage() {
       );
     }
     if (statusFilter !== ALL) result = result.filter((application) => application.status === statusFilter);
+    if (dates.field !== ALL) result = withinDates(result, dates.field, dates.from, dates.to);
 
     if (sort === "company") return [...result].sort((a, b) => a.company.localeCompare(b.company));
     if (sort === "oldest") return [...result].sort((a, b) => new Date(a.created_date) - new Date(b.created_date));
     return result;
-  }, [applications, query, statusFilter, sort]);
+  }, [applications, query, statusFilter, dates, sort]);
 
   const counts = useMemo(
     () =>
@@ -94,18 +97,9 @@ function ApplicationsPage() {
 
   const changeStatus = async (application, status) => {
     if (application.status === status) return;
-    await base44.entities.Application.update(application.id, {
-      status,
-      last_activity_date: new Date().toISOString(),
-    });
-    await logActivity(
-      application.id,
-      "status_change",
-      `Status changed from ${STATUS_META[application.status].label} to ${STATUS_META[status].label}.`,
-      { from_status: application.status, to_status: status },
-    );
+    const changes = await changeApplicationStatus(application, status);
     setApplications((current) =>
-      current.map((item) => (item.id === application.id ? { ...item, status } : item)),
+      current.map((item) => (item.id === application.id ? { ...item, ...changes } : item)),
     );
     toast.success(`Moved to ${STATUS_META[status].label}.`);
   };
@@ -121,7 +115,7 @@ function ApplicationsPage() {
 
   const confirmDelete = async () => {
     if (!pendingDelete) return;
-    await base44.entities.Application.delete(pendingDelete.id);
+    await deleteApplicationRecords(pendingDelete.id);
     setApplications((current) => current.filter((item) => item.id !== pendingDelete.id));
     toast.success("Application deleted.");
     setPendingDelete(null);
@@ -133,6 +127,7 @@ function ApplicationsPage() {
       { label: "Job title", value: (row) => row.job_title },
       { label: "Status", value: (row) => STATUS_META[row.status]?.label || row.status },
       { label: "Application date", value: (row) => formatDate(row.application_date) },
+      { label: "Deadline", value: (row) => (row.application_deadline ? formatDate(row.application_deadline) : "") },
       { label: "Location", value: (row) => row.location },
       { label: "Salary", value: (row) => row.salary },
       { label: "Recruiter", value: (row) => row.recruiter_name },
@@ -177,8 +172,8 @@ function ApplicationsPage() {
         ))}
       </div>
 
-      <div className="mb-4 flex flex-col gap-2 rounded-2xl border border-border bg-card p-3 lg:flex-row lg:items-center">
-        <div className="relative flex-1">
+      <div className="mb-4 flex flex-col gap-2 rounded-2xl border border-border bg-card p-3 lg:flex-row lg:flex-wrap lg:items-center">
+        <div className="relative flex-1 lg:min-w-[260px]">
           <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
           <Input
             value={query}
@@ -195,6 +190,27 @@ function ApplicationsPage() {
               {STATUSES.map((status) => <SelectItem key={status} value={status}>{STATUS_META[status].label}</SelectItem>)}
             </SelectContent>
           </Select>
+          <Select value={dates.field} onValueChange={(field) => setDates((current) => ({ ...current, field }))}>
+            <SelectTrigger aria-label="Filter by date" className="h-9 w-[150px] text-[12px]"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ALL}>Any date</SelectItem>
+              {DATE_FIELDS.map((field) => <SelectItem key={field.value} value={field.value}>{field.label}</SelectItem>)}
+            </SelectContent>
+          </Select>
+          {dates.field !== ALL ? (
+            <>
+              {["from", "to"].map((end) => (
+                <Input
+                  key={end}
+                  type="date"
+                  aria-label={end === "from" ? "From date" : "To date"}
+                  value={dates[end]}
+                  onChange={(event) => setDates((current) => ({ ...current, [end]: event.target.value }))}
+                  className="h-9 w-[140px] text-[12px]"
+                />
+              ))}
+            </>
+          ) : null}
           <Select value={sort} onValueChange={setSort}>
             <SelectTrigger className="h-9 w-[130px] text-[12px]"><SelectValue /></SelectTrigger>
             <SelectContent>
@@ -245,7 +261,7 @@ function ApplicationsPage() {
           }
         />
       ) : filtered.length === 0 ? (
-        <EmptyState icon={Search} title="No applications match" description="Clear the search or status filter to see everything again." />
+        <EmptyState icon={Search} title="No applications match" description="Clear the search, status or date filter to see everything again." />
       ) : view === "table" ? (
         <ApplicationsTable
           applications={filtered}
@@ -272,7 +288,7 @@ function ApplicationsPage() {
             <AlertDialogTitle>Delete this application?</AlertDialogTitle>
             <AlertDialogDescription>
               {pendingDelete ? `${pendingDelete.job_title} at ${pendingDelete.company}` : ""} will be removed from your
-              tracker. This cannot be undone.
+              tracker, with its history, checklist, reminders and documents. This cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
