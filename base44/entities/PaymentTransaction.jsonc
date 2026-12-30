@@ -1,0 +1,80 @@
+{
+  "type": "object",
+  "name": "PaymentTransaction",
+  "description": "A payment attempt or receipt recorded by a verified provider webhook or an admin.",
+  "properties": {
+    "provider": {
+      "type": "string",
+      "enum": [
+        "paystack",
+        "flutterwave",
+        "stripe"
+      ],
+      "enumColors": [
+        "green",
+        "yellow",
+        "purple"
+      ]
+    },
+    "reference": {
+      "type": "string"
+    },
+    "amount": {
+      "type": "number"
+    },
+    "currency": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "success",
+        "failed"
+      ],
+      "enumColors": [
+        "yellow",
+        "green",
+        "red"
+      ]
+    },
+    "plan": {
+      "type": "string"
+    },
+    "paid_at": {
+      "type": "date"
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

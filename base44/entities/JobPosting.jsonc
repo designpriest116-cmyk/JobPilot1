@@ -1,0 +1,113 @@
+{
+  "type": "object",
+  "name": "JobPosting",
+  "description": "An open role in the shared catalogue. Written by the server only; matching roles are copied to each user's own job list.",
+  "properties": {
+    "source_key": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "company": {
+      "type": "string"
+    },
+    "company_logo_url": {
+      "type": "string"
+    },
+    "location": {
+      "type": "string"
+    },
+    "country": {
+      "type": "string"
+    },
+    "remote_type": {
+      "type": "string",
+      "enum": [
+        "Remote",
+        "Hybrid",
+        "Onsite"
+      ],
+      "enumColors": [
+        "green",
+        "blue",
+        "purple"
+      ]
+    },
+    "employment_type": {
+      "type": "string",
+      "enum": [
+        "Full-time",
+        "Part-time",
+        "Contract",
+        "Internship",
+        "Freelance"
+      ],
+      "enumColors": [
+        "purple",
+        "blue",
+        "yellow",
+        "gray",
+        "pink"
+      ]
+    },
+    "salary_min": {
+      "type": "number"
+    },
+    "salary_max": {
+      "type": "number"
+    },
+    "salary_currency": {
+      "type": "string"
+    },
+    "date_posted": {
+      "type": "date"
+    },
+    "source": {
+      "type": "string"
+    },
+    "source_url": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "apply_email": {
+      "type": "string"
+    },
+    "partial_description": {
+      "type": "boolean"
+    },
+    "last_seen_at": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "source_key",
+    "title",
+    "company",
+    "source_url"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "type": "object",
+  "name": "GmailConnection",
+  "description": "Connection status for a user's Gmail account. OAuth tokens are never stored in this record.",
+  "properties": {
+    "status": {
+      "type": "string",
+      "enum": [
+        "disconnected",
+        "pending",
+        "connected"
+      ],
+      "enumColors": [
+        "gray",
+        "yellow",
+        "green"
+      ]
+    },
+    "email": {
+      "type": "string"
+    },
+    "connected_at": {
+      "type": "date"
+    },
+    "scopes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "rls": {
+    "read": {
+      "created_by_id": "{{user.id}}"
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "created_by_id": "{{user.id}}"
+    },
+    "delete": {
+      "created_by_id": "{{user.id}}"
+    }
+  }
+}

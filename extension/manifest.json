@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "JobPilot Form Filler",
+  "version": "1.0.0",
+  "description": "Fills an employer's application form with the CV, letter and contact details you approved in JobPilot. You check and submit it yourself.",
+  "minimum_chrome_version": "116",
+  "icons": { "128": "icon.png" },
+  "permissions": ["activeTab", "scripting", "storage"],
+  "host_permissions": ["https://*.greenhouse.io/*", "https://*.lever.co/*", "https://*.ashbyhq.com/*"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_title": "JobPilot Form Filler", "default_popup": "popup.html" },
+  "content_scripts": [{ "matches": ["__APP_ORIGIN__/*"], "js": ["bridge.js"], "run_at": "document_start" }]
+}

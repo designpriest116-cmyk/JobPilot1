@@ -1,0 +1,60 @@
+{
+  "type": "object",
+  "name": "AIAnalysis",
+  "description": "A saved AI result: job match, ATS report, r\u00e9sum\u00e9 tailoring, interview prep or summaries.",
+  "properties": {
+    "type": {
+      "type": "string",
+      "enum": [
+        "match",
+        "ats",
+        "tailor",
+        "interview",
+        "summary"
+      ],
+      "enumColors": [
+        "purple",
+        "blue",
+        "green",
+        "yellow",
+        "pink"
+      ]
+    },
+    "job_id": {
+      "type": "string"
+    },
+    "job_title": {
+      "type": "string"
+    },
+    "company": {
+      "type": "string"
+    },
+    "resume_id": {
+      "type": "string"
+    },
+    "score": {
+      "type": "number"
+    },
+    "result": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "type",
+    "result"
+  ],
+  "rls": {
+    "read": {
+      "created_by_id": "{{user.id}}"
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "created_by_id": "{{user.id}}"
+    },
+    "delete": {
+      "created_by_id": "{{user.id}}"
+    }
+  }
+}

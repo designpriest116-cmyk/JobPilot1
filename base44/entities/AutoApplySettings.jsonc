@@ -1,0 +1,43 @@
+{
+  "type": "object",
+  "name": "AutoApplySettings",
+  "description": "The limits a user sets for applications sent without their approval. Off unless they turn it on.",
+  "properties": {
+    "enabled": {
+      "type": "boolean",
+      "default": false
+    },
+    "min_score": {
+      "type": "number"
+    },
+    "daily_limit": {
+      "type": "number"
+    },
+    "delay_minutes": {
+      "type": "number"
+    },
+    "blocked_companies": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "paused_reason": {
+      "type": "string"
+    }
+  },
+  "rls": {
+    "read": {
+      "created_by_id": "{{user.id}}"
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "created_by_id": "{{user.id}}"
+    },
+    "delete": {
+      "created_by_id": "{{user.id}}"
+    }
+  }
+}
