@@ -1,8 +1,8 @@
 import { base44 } from "@/api/base44Client";
 import { useEffect, useMemo, useState } from "react";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { Building2, Loader2, Plus, RefreshCw, Search, Sparkles } from "lucide-react";
+import { Building2, Globe, Loader2, Plus, RefreshCw, Search, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 
 import PageHeader from "@/components/common/PageHeader";
@@ -178,7 +178,7 @@ function JobsPage() {
     <div>
       <PageHeader
         title="Find jobs"
-        description="Listings come from public job feeds, companies you follow and roles you add yourself. JobPilot never scrapes boards that forbid it, and never invents openings."
+        description="Listings come from public job feeds, web searches, companies you follow and roles you add yourself. JobPilot never scrapes boards that forbid it, and never invents openings."
         actions={
           <>
             {jobs.length === 0 && !loading ? (
@@ -187,6 +187,9 @@ function JobsPage() {
                 Load demo listings
               </Button>
             ) : null}
+            <Button asChild variant="outline" className="gap-1.5">
+              <Link to="/apply"><Globe className="h-3.5 w-3.5" /> Search the web</Link>
+            </Button>
             <Button variant="outline" onClick={() => setCompaniesOpen(true)} className="gap-1.5">
               <Building2 className="h-3.5 w-3.5" /> Companies
             </Button>

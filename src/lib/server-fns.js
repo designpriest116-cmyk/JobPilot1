@@ -832,7 +832,7 @@ export const findWebJobs = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     const base44 = context.getBase44();
-    return searchWebJobs(base44, { ...data, plan: await currentPlan(base44), month: monthKey() });
+    return searchWebJobs(base44, { ...data, plan: await currentPlan(base44), month: monthKey(), isAdmin: context.user.role === "admin" });
   });
 
 // Reads the details an employer published for search engines, so the user can check and save them.

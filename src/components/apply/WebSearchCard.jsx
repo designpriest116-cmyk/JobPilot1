@@ -7,12 +7,20 @@ import { Input } from "@/components/ui/input";
 import { findWebJobs } from "@/lib/server-fns";
 import { searchDefaults } from "@/lib/web-search";
 
-const describe = ({ query, checked, unchecked, left }) => {
+const SKIPPED = {
+  no_role: () => "Add a desired job title in Settings and JobPilot will search by itself, or type a job above.",
+  limit: () => "You have used this month's web searches.",
+  not_due: ({ left }) => `JobPilot searched recently. You can search again now: ${left} web search${left === 1 ? "" : "es"} left this month.`,
+};
+
+const describe = ({ query, seen, checked, unchecked, left }) => {
   const total = checked + unchecked;
   const place = query.location ? ` in ${query.location}` : "";
   const found = total
     ? `Added ${total} new job${total === 1 ? "" : "s"} for ${query.role}${place}: ${checked} checked on the job's own page, ${unchecked} not verified.`
-    : `No new jobs found for ${query.role}${place}. Try a broader title or another place.`;
+    : seen
+      ? `Found ${seen} result${seen === 1 ? "" : "s"} for ${query.role}${place}, but they were closed, broken links or already in your jobs.`
+      : `No new jobs found for ${query.role}${place}. Try a broader title or another place.`;
   return `${found} ${left} web search${left === 1 ? "" : "es"} left this month.`;
 };
 
@@ -31,11 +39,14 @@ export default function WebSearchCard({ profile, preferences, onFound }) {
     setMessage("");
     try {
       const result = await run({ data: auto ? { auto: true } : form });
-      if (result.skipped) return;
+      if (result.skipped) {
+        setMessage(SKIPPED[result.skipped]?.(result) || "");
+        return;
+      }
       setMessage(describe(result));
-      if (result.ids.length) await onFound(result.ids);
+      if (result.checked + result.unchecked) await onFound(result.ids);
     } catch (problem) {
-      if (!auto) setError(problem?.message || "The web search did not work. Please try again later.");
+      setError(problem?.message || "The web search did not work. Please try again later.");
     } finally {
       setBusy(false);
     }

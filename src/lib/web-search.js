@@ -57,6 +57,20 @@ export const SEARCH_SCHEMA = {
   required: ["jobs"],
 };
 
+// The model sometimes wraps its JSON in text, or returns the list on its own.
+export function readResults(answer) {
+  let value = answer;
+  if (typeof value === "string") {
+    try {
+      value = JSON.parse(value.slice(value.search(/[[{]/), Math.max(value.lastIndexOf("}"), value.lastIndexOf("]")) + 1));
+    } catch {
+      return [];
+    }
+  }
+  const jobs = Array.isArray(value) ? value : value?.jobs;
+  return Array.isArray(jobs) ? jobs.filter((job) => job && typeof job === "object") : [];
+}
+
 const withoutBlanks = (job) =>
   Object.fromEntries(Object.entries(job).filter(([, value]) => value !== "" && value !== null && value !== undefined));
 

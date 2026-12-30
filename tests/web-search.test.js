@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { autoCandidates, draftReasons } from "../src/lib/auto-apply.js";
-import { autoSearchDue, newJobs, searchDefaults, searchPrompt, toJob } from "../src/lib/web-search.js";
+import { autoSearchDue, newJobs, readResults, searchDefaults, searchPrompt, toJob } from "../src/lib/web-search.js";
 
 const result = { title: "Support Officer", company: "Acme", url: "https://acme.com/j/1", location: "Lagos", summary: "Helps customers." };
 const page = { title: "Support Officer", company: "Acme Ltd", description: "Full text", apply_email: "jobs@acme.com", source_url: "https://acme.com/j/1", location: "", application_deadline: "" };
@@ -48,6 +48,15 @@ test("searches use the profile but not the person's identity", () => {
   const prompt = searchPrompt(query, profile);
   assert.match(prompt, /Excel/);
   assert.doesNotMatch(prompt, /Ada|x\.com|0803/);
+});
+
+test("reads the AI's answer in any of its shapes", () => {
+  const jobs = [{ title: "A" }];
+  assert.deepEqual(readResults({ jobs }), jobs);
+  assert.deepEqual(readResults(jobs), jobs);
+  assert.deepEqual(readResults(`Here you go:\n\`\`\`json\n${JSON.stringify({ jobs })}\n\`\`\``), jobs);
+  assert.deepEqual(readResults("I found nothing."), []);
+  assert.deepEqual(readResults(null), []);
 });
 
 test("automatic searches are spaced out", () => {
